@@ -649,9 +649,12 @@ def reset_post(token):
 # ------------------------------------------------------------------ init
 def _ensure_secret_key(app, base_dir):
     """Persistent secret key so sessions survive restarts."""
+    # Render sets FLASK_SECRET_KEY (generateValue) once and keeps it
+    # across deploys; prefer it so a redeploy never logs everyone out.
+    # The file is only the local-dev fallback and must never be committed.
+    key = os.environ.get("FLASK_SECRET_KEY") or None
     key_file = os.path.join(base_dir, ".flask_secret")
-    key = None
-    if os.path.isfile(key_file):
+    if not key and os.path.isfile(key_file):
         try:
             with open(key_file, "r") as f:
                 key = f.read().strip()

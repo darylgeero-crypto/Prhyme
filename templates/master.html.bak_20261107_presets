@@ -1,0 +1,519 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Master</h2>
+<form id="f" enctype="multipart/form-data">
+  <div style="background:#e8f5e9; padding:15px; border-radius:8px; margin-bottom:20px;">
+    <label style="font-size:18px; font-weight:bold;">
+      <input type="checkbox" id="autoMode" name="auto_mode" value="1">
+      Fully Automated Mode
+    </label>
+    <p style="margin:5px 0 0 0; color:#555;">Prhyme detects genre, BPM, and optimal settings. Uncheck for manual control.</p>
+  </div>
+  <h3>Input</h3>
+  <input type="file" name="file" accept="audio/*" required><br><br>
+  <input type="text" name="title" placeholder="Track title"><br><br>
+  <div id="manualOptions">
+  <label>Genre: <input type="text" name="genre" value="HipHop"></label><br><br>
+  <label>BPM: <input type="number" name="bpm" placeholder="Leave empty for auto-detect"></label> <small style="color:#888;">Leave empty for automatic beat detection</small><br><br>
+  
+  <h3>Mastering Chain</h3>
+  <label>Chain: 
+    <select name="chain">
+      <option value="standard">Standard</option>
+      <option value="aggressive">Aggressive</option>
+      <option value="vintage">Vintage</option>
+      <option value="modern">Modern</option>
+    </select>
+  </label><br><br>
+  <label>Output Format:
+    <select name="output_format">
+      <option value="mp3">MP3</option>
+      <option value="wav">WAV</option>
+      <option value="flac">FLAC</option>
+    </select>
+  </label><br><br>
+  
+  <h3>Levels</h3>
+  <label>Target LUFS: <input type="number" name="target_lufs" value="-14" step="0.5"></label><br><br>
+  <label>Ceiling dB: <input type="number" name="ceiling_db" value="-1.0" step="0.1"></label><br><br>
+  <label><input type="checkbox" name="dither" value="1"> Dither</label><br><br>
+  <label><input type="checkbox" name="multiband" value="1"> Multiband</label><br><br>
+  <label><input type="checkbox" name="deess" value="1"> De-ess</label><br><br>
+  
+  <h3>Fades</h3>
+  <label>Fade In (s): <input type="number" name="fade_in" value="0" step="0.1"></label><br><br>
+  <label>Fade Out (s): <input type="number" name="fade_out" value="0" step="0.1"></label><br><br>
+  
+  <h3>Vocal FX</h3>
+  <label><input type="checkbox" name="fx_radio" value="1"> Radio</label><br>
+  <label><input type="checkbox" name="fx_tv" value="1"> TV</label><br>
+  <label><input type="checkbox" name="fx_vinyl" value="1"> Vinyl</label><br><br>
+  <label><input type="checkbox" name="fx_hp_on" value="1"> High-pass</label>
+  <input type="number" name="fx_hp_cut" value="80" placeholder="Hz"><br>
+  <label><input type="checkbox" name="fx_lp_on" value="1"> Low-pass</label>
+  <input type="number" name="fx_lp_cut" value="18000" placeholder="Hz"><br><br>
+  <label><input type="checkbox" name="fx_echo_on" value="1"> Echo</label><br>
+  <label>Echo MS: <input type="number" name="fx_echo_ms" value="250"></label><br>
+  <label>Echo Mix: <input type="number" name="fx_echo_mix" value="0.3" step="0.1"></label><br>
+  <label>Echo FB: <input type="number" name="fx_echo_fb" value="0.4" step="0.1"></label><br>
+  <label><input type="checkbox" name="fx_echo_sync" value="1"> Sync to BPM</label><br><br>
+  <label>FX Target:
+    <select name="fx_target">
+      <option value="vocal">Vocal</option>
+      <option value="mix">Full Mix</option>
+    </select>
+  </label><br><br>
+  
+  <h3>Vocal Level</h3>
+  <label>Vocal Gain: <input type="range" name="vocal_boost_db" min="-12" max="12" step="0.5" value="1.5" id="vocalGainSlider" oninput="document.getElementById('vocalGainVal').textContent=this.value+' dB'">
+  <span id="vocalGainVal">1.5 dB</span></label><br>
+  <div style="font-size:0.8em;color:#888;">Boost or cut the vocal level in the mix. Positive = louder vocals.</div><br><br>
+  <h3>Advanced</h3>
+  <label>Reference Track: <input type="file" name="reference" accept="audio/*"></label><br><br>
+  <label><input type="checkbox" name="ab_compare" value="1" checked> Generate A/B compare previews (30s excerpts)</label><br><br>
+  <label><input type="checkbox" name="beat_source" value="keep" checked> Keep original beat (uncheck to generate new backing beat)</label><br><br>
+  <label>Seed: <input type="number" name="seed" placeholder="Random"></label><br><br>
+  <label><input type="checkbox" name="timing_fix" value="1" checked> Timing Fix</label><br><br>
+  <label><input type="checkbox" name="vocal_polish" value="1" checked> Vocal Polish (clarity)</label><br><br>
+  <label><input type="checkbox" name="stems" value="1"> Export Stems</label><br><br>
+  
+  </div>
+  <button type="submit">Master it</button>
+
+<h3>🎚️ Stem Mastering</h3>
+<p>Upload 2-8 stems (vocals, drums, bass, etc.) to master them together as a mix.</p>
+<input type="file" id="stemFiles" multiple accept="audio/*" style="margin:10px 0;"><br>
+<button type="button" onclick="uploadStems()" class="btn">Master Stems</button>
+<div id="stemProgress" style="margin-top:10px;"></div>
+
+<style>
+.prhyming-flash {
+  animation: prhymeFlash 1.2s ease-in-out infinite;
+  font-weight: bold;
+  color: #7a5cff;
+}
+@keyframes prhymeFlash {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.3; }
+}
+.prhymed-done {
+  color: #00e5a0;
+  font-weight: bold;
+  font-size: 1.2em;
+}
+</style>
+
+<script>
+async function uploadStems() {
+  const files = document.getElementById('stemFiles').files;
+  if (files.length < 2 || files.length > 8) { alert('Select 2-8 stem files'); return; }
+  const fd = new FormData();
+  for (const f of files) fd.append('stems', f);
+  // Add current mastering options
+  const form = document.getElementById('masterForm');
+  new FormData(form).forEach((v,k) => fd.append(k,v));
+  document.getElementById('stemProgress').innerHTML = 'Uploading and mastering stems...';
+  try {
+    const r = await fetch('/api/master/stems', {method:'POST', body:fd});
+    const j = await r.json();
+    if (j.job_id) {
+      document.getElementById('stemProgress').innerHTML = 'Job: '+j.job_id+' - <a href="/api/jobs/'+j.job_id+'">Check status</a>';
+    } else {
+      document.getElementById('stemProgress').innerHTML = 'Error: '+(j.error||'unknown');
+    }
+  } catch(e) {
+    document.getElementById('stemProgress').innerHTML = 'Error: '+e.message;
+  }
+}
+</script>
+<hr>
+
+</form>
+<div id="out"></div>
+<div id="progress" style="display:none;">
+  <div style="background:#eee; height:20px; border-radius:10px; overflow:hidden;">
+    <div id="bar" style="background:#4CAF50; height:100%; width:0%; transition:width 0.3s;"></div>
+  </div>
+  <p id="msg"></p>
+  <button id="cancelJobBtn" type="button" style="display:none;margin:6px 0;background:#3a0d0d;color:#ff6b6b;border:1px solid #ff6b6b;padding:10px 16px;border-radius:8px;cursor:pointer;font-weight:600;" onclick="cancelCurrentJob()">⛔ Cancel job</button>
+</div>
+<script>
+var currentJobId = null;
+function cancelCurrentJob() {
+  if (!currentJobId) return;
+  var btn = document.getElementById('cancelJobBtn');
+  if (btn) { btn.disabled = true; btn.textContent = 'Cancelling…'; }
+  fetch('/api/job/' + currentJobId + '/cancel', {method: 'POST'})
+    .then(function(r) { return r.json(); })
+    .then(function(j) {
+      if (!j.ok) {
+        if (btn) { btn.disabled = false; btn.textContent = '⛔ Cancel job'; }
+        if (typeof toast === 'function') toast('Cancel failed: ' + (j.error || 'unknown'));
+      }
+    })
+    .catch(function() {});
+}
+function showCancelBtn(jobId) {
+  currentJobId = jobId;
+  var btn = document.getElementById('cancelJobBtn');
+  if (btn) { btn.style.display = 'inline-block'; btn.disabled = false; btn.textContent = '⛔ Cancel job'; }
+}
+function hideCancelBtn() {
+  var btn = document.getElementById('cancelJobBtn');
+  if (btn) btn.style.display = 'none';
+}
+function startMasterPoll(jobId, out, prog, bar, msg) {
+    showCancelBtn(jobId);
+    // Poll for progress (with still-working heartbeat)
+    var _lastProg = -1, _lastProgTime = Date.now(), _startTime = Date.now();
+    const poll = setInterval(async () => {
+      try {
+        const pr = await fetch('/api/job/' + jobId);
+        const pj = await pr.json();
+        if (pj.progress !== undefined) {
+          bar.style.width = pj.progress + '%';
+          var _now = Date.now();
+          if (pj.progress !== _lastProg) { _lastProg = pj.progress; _lastProgTime = _now; }
+          var _elapsed = Math.floor((_now - _startTime) / 1000);
+          var _since = Math.floor((_now - _lastProgTime) / 1000);
+          var pmsg = pj.message || (pj.progress + '%');
+          var _sw = _since > 5 ? ' <span style="color:#00e5a0;font-size:0.8em;">● still working</span>' : '';
+          var _tm = '';
+          if (pj.progress >= 85 && pj.progress < 100 && _elapsed > 3) {
+            var _eta = Math.max(1, Math.round(_elapsed * (100 - pj.progress) / pj.progress));
+            _tm = ' <span style="color:#ffd166;font-size:0.8em;">⏱ ~'+_eta+'s left</span>';
+          } else if (pj.progress > 0 && pj.progress < 85) {
+            _tm = ' <span style="color:#888;font-size:0.8em;">⏱ '+_elapsed+'s</span>';
+          }
+          msg.innerHTML = '<span class="prhyming-flash">Prhyming...</span> <span style="font-size:0.85em;color:#888">'+pmsg+'</span>'+_tm+_sw;
+        }
+        if (pj.status === 'done') {
+          clearInterval(poll);
+          hideCancelBtn();
+          bar.style.width = '100%';
+          msg.innerHTML = '<span class="prhymed-done">Prhymed!</span>';
+          var html = '';
+          var res = pj.result || {};
+          if (res.ab_source || res.ab_master) {
+            html += '<div class="ab-in" style="background:#1a1a2e;border:1px solid #333;border-radius:8px;padding:12px;margin:10px 0;">';
+            html += '<div style="font-weight:bold;margin-bottom:8px;color:#00e5a0;">🎧 A/B Compare (30s previews)</div>';
+            if (res.ab_source) {
+              html += '<div style="margin:8px 0;"><div style="font-size:0.85em;color:#888;margin-bottom:4px;">BEFORE (original):</div><audio controls controlsList="nodownload" preload="metadata" src="/preview/' + res.ab_source + '" style="width:100%;height:32px;"></audio></div>';
+            }
+            if (res.ab_master) {
+              html += '<div style="margin:8px 0;"><div style="font-size:0.85em;color:#888;margin-bottom:4px;">AFTER (mastered):</div><audio controls controlsList="nodownload" preload="metadata" src="/preview/' + res.ab_master + '" style="width:100%;height:32px;"></audio></div>';
+            }
+            html += '</div>';
+          }
+          if (res.stems && res.stems.length) {
+            html += '<div class="ab-in" style="background:#1a1a2e;border:1px solid #333;border-radius:8px;padding:12px;margin:10px 0;"><div style="font-weight:bold;margin-bottom:8px;color:#00e5a0;">\ud83c\udf9a Stems exported:</div>' + res.stems.map(function(f){ return '<div style="margin:4px 0;"><a href="/download/' + encodeURIComponent(f) + '?dl=1" style="color:#00e5a0;">\u2b07 ' + f + '</a></div>'; }).join('') + '</div>';
+          }
+          if (res.file) {
+            var isTemp = !!res.temp;
+            var mUrl = isTemp
+              ? "/temp_master/" + jobId.substring(0,8) + "/" + encodeURIComponent(res.file)
+              : "/download/" + encodeURIComponent(res.file);
+            html += '<div class="ab-in" style="background:#1a1a2e;border:1px solid #333;border-radius:8px;padding:12px;margin:10px 0;">';
+            html += '<div style="font-weight:bold;margin-bottom:8px;color:#00e5a0;">Master (' + (res.format||"").toUpperCase() + ')</div>';
+            html += '<audio controls preload="metadata" src="' + mUrl + '" style="width:100%;height:32px;"></audio>';
+            html += '</div>';
+            html += '<div style="margin:10px 0;">';
+            if (isTemp) {
+              html += '<div style="margin:12px 0;padding:10px;background:#1a1a2e;border-radius:8px;">';
+              html += '<label style="color:#fff;">🎤 Vocal Gain: <input type="range" id="postVocalGain" min="-12" max="12" step="0.5" value="1.5" style="width:150px;vertical-align:middle;" oninput="gainSliderMoved(\'' + jobId + '\',this)"> <span id="postVocalVal">…</span></label>';
+              html += '<div style="margin:8px 0;"><audio id="gainPrevAudio" controls preload="none" style="width:100%;height:32px;"></audio></div>';
+              html += '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;"><button onclick="setGainAB(\'' + jobId + '\',\'orig\')" style="background:#333;color:#fff;padding:6px 12px;border:1px solid #555;border-radius:4px;cursor:pointer;">▶ A: Master level</button><button onclick="setGainAB(\'' + jobId + '\',\'new\')" style="background:#333;color:#fff;padding:6px 12px;border:1px solid #555;border-radius:4px;cursor:pointer;">▶ B: Slider level</button><span id="gainPrevMsg" style="font-size:0.8em;color:#888;">Loading level preview…</span></div>';
+              html += '<button onclick="rerunMaster(\'' + jobId + '\',this)" style="background:#9d4edd;color:#fff;padding:8px 14px;border:none;border-radius:4px;cursor:pointer;margin-top:8px;">🔄 Re-render full master at this level</button>';
+              html += '<div style="font-size:0.8em;color:#888;margin-top:4px;">Drag the slider — the 30s preview re-renders at the new vocal level so you can hear it first. A/B flips between the mastered level and your slider level at the same spot. Happy? Re-render the full master, then download.</div></div>';
+              html += '<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;">';
+              html += '<button onclick="discardMaster(\'' + jobId + '\')" style="background:#ff4444;color:#fff;padding:8px 16px;border:none;border-radius:4px;cursor:pointer;">🗑 Discard</button>';
+              html += '<button onclick="keepMaster(\'' + jobId + '\',this)" style="position:relative;z-index:300;background:#00e5a0;color:#000;padding:16px 22px;min-height:56px;font-size:17px;font-weight:700;border:none;border-radius:8px;cursor:pointer;">⬇ Download</button>';
+              html += '</div></div>';
+              html += '<div style="font-size:0.8em;color:#888;">Temp master — Download saves it to your library and downloads the file, Discard deletes it right away.</div>';
+            } else {
+              html += '<div style="text-align:right;"><button onclick="keepMaster(\'' + jobId + '\',this,\'' + String(res.file).replace(/'/g,'') + '\')" style="position:relative;z-index:300;background:#00e5a0;color:#000;padding:16px 22px;min-height:56px;font-size:17px;font-weight:700;border:none;border-radius:8px;cursor:pointer;">⬇ Download Master</button></div>';
+              html += '</div>';
+            }
+          } else {
+            html += 'Done! Job: ' + jobId;
+          }
+          out.innerHTML = html;
+          if (res.file && res.temp) { initGainPreview(jobId); }
+        } else if (pj.status === 'cancelled') {
+          clearInterval(poll);
+          hideCancelBtn();
+          msg.innerHTML = '⛔ Cancelled';
+          out.textContent = 'Job cancelled.';
+        } else if (pj.status === 'error') {
+          clearInterval(poll);
+          hideCancelBtn();
+          out.textContent = 'Error: ' + (pj.error || 'Failed');
+        }
+      } catch(err) {
+        // Continue polling
+      }
+    }, 2000);
+}
+function pollMaster(jobId) {
+  var out = document.getElementById('out');
+  var prog = document.getElementById('progress');
+  var bar = document.getElementById('bar');
+  var msg = document.getElementById('msg');
+  if (prog) prog.style.display = 'block';
+  if (out) out.textContent = 'Checking job\u2026';
+  startMasterPoll(jobId, out, prog, bar, msg);
+}
+document.getElementById('f').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const out = document.getElementById('out');
+  const prog = document.getElementById('progress');
+  const bar = document.getElementById('bar');
+  const msg = document.getElementById('msg');
+  out.textContent = 'Uploading...';
+  prog.style.display = 'none';
+
+  function syncMasterToggles(fd, form) {
+    // Checkboxes only reach FormData when checked; the backend expects
+    // explicit on/off. Send the truth for every toggle (fix 2026-10-21:
+    // Timing Fix / A/B could never be turned off from this page).
+    function set(name, val) { if (val === null) return; if (fd.set) fd.set(name, val); }
+    var t = form.querySelector('[name=timing_fix]');
+    if (t) set('timing_fix', t.checked ? 'on' : 'off');
+    var p = form.querySelector('[name=vocal_polish]');
+    if (p) set('vocal_polish', p.checked ? 'on' : 'off');
+    var a = form.querySelector('[name=ab_compare]');
+    if (a) set('ab_compare', a.checked ? '1' : '0');
+    // Every remaining toggle gets the same explicit treatment (fix
+    // 2026-10-23: Dither could never be turned off — an unchecked box
+    // sends nothing and the server default is ON; Auto mode and Export
+    // Stems were never read by the server at all).
+    var onOff = ['auto_mode','dither','multiband','fx_radio','fx_tv','fx_vinyl','fx_hp_on','fx_lp_on','fx_echo_on','fx_echo_sync','stems'];
+    onOff.forEach(function(n){ var el = form.querySelector('[name=' + n + ']'); if (el) set(n, el.checked ? 'on' : 'off'); });
+    var d = form.querySelector('[name=deess]');
+    if (d) set('deess', d.checked ? '1' : '0');
+    var b = form.querySelector('[name=beat_source]');
+    if (b) set('beat_source', b.checked ? 'keep' : 'generate');
+  }
+  const fd = new FormData(e.target);
+  syncMasterToggles(fd, e.target);
+  try {
+    const r = await fetch('/api/master', {method:'POST', body:fd});
+    const j = await r.json();
+    if (!j.ok) {
+      if (j.active_job_id) {
+        out.innerHTML = '⏳ ' + (j.error || 'A job is already running.') +
+          ' <a href="/master" onclick="event.preventDefault(); pollMaster(\'' + j.active_job_id + '\')">Check active job</a>';
+      } else {
+        out.textContent = 'Error: ' + (j.error || 'Unknown');
+      }
+      return;
+    }
+    const jobId = j.job_id;
+    out.textContent = 'Job started: ' + jobId;
+    prog.style.display = 'block';
+    startMasterPoll(jobId, out, prog, bar, msg);
+
+    
+    var _gainPrev = {job: null, origUrl: null, origGain: null, newUrl: null, timer: null};
+    async function _fetchGainPreview(jobId, body) {
+      const r = await fetch('/api/master/preview-gain', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(Object.assign({job_id: jobId}, body))});
+      return await r.json();
+    }
+    async function initGainPreview(jobId) {
+      _gainPrev = {job: jobId, origUrl: null, origGain: null, newUrl: null, timer: null};
+      var msg = document.getElementById('gainPrevMsg');
+      try {
+        var d = await _fetchGainPreview(jobId, {orig: true});
+        if (d.ok) {
+          _gainPrev.origUrl = d.url; _gainPrev.origGain = d.gain;
+          var sl = document.getElementById('postVocalGain');
+          var vl = document.getElementById('postVocalVal');
+          if (sl) sl.value = d.gain;
+          if (vl) vl.textContent = d.gain + ' dB';
+          var au = document.getElementById('gainPrevAudio');
+          if (au) au.src = d.url;
+          if (msg) msg.textContent = 'Preview ready — A is the mastered level.';
+        } else if (msg) { msg.textContent = 'Preview unavailable: ' + (d.error || ''); }
+      } catch(e) { if (msg) msg.textContent = 'Preview unavailable.'; }
+    }
+    function gainSliderMoved(jobId, el) {
+      var vl = document.getElementById('postVocalVal');
+      if (vl) vl.textContent = el.value + ' dB';
+      var msg = document.getElementById('gainPrevMsg');
+      if (msg) msg.textContent = 'Rendering preview at ' + el.value + ' dB…';
+      clearTimeout(_gainPrev.timer);
+      _gainPrev.timer = setTimeout(async function() {
+        try {
+          var d = await _fetchGainPreview(jobId, {gain_db: parseFloat(el.value)});
+          if (d.ok) {
+            _gainPrev.newUrl = d.url;
+            var au = document.getElementById('gainPrevAudio');
+            if (au) { au.src = d.url; au.play().catch(function(){}); }
+            if (msg) msg.textContent = 'Hearing B — your slider level (' + d.gain + ' dB).';
+          } else if (msg) { msg.textContent = 'Preview failed: ' + (d.error || ''); }
+        } catch(e) { if (msg) msg.textContent = 'Preview failed.'; }
+      }, 650);
+    }
+    function setGainAB(jobId, which) {
+      var au = document.getElementById('gainPrevAudio');
+      var msg = document.getElementById('gainPrevMsg');
+      if (!au) return;
+      var url = which === 'orig' ? _gainPrev.origUrl : _gainPrev.newUrl;
+      if (!url) {
+        if (which === 'new') {
+          var sl = document.getElementById('postVocalGain');
+          if (sl) gainSliderMoved(jobId, sl);
+        }
+        return;
+      }
+      var t = au.currentTime || 0;
+      au.src = url;
+      au.addEventListener('loadedmetadata', function h() {
+        au.removeEventListener('loadedmetadata', h);
+        try { au.currentTime = t; } catch(e) {}
+      });
+      au.play().catch(function(){});
+      if (msg) msg.textContent = which === 'orig' ? 'Hearing A — the mastered level.' : 'Hearing B — your slider level.';
+    }
+    async function rerunMaster(jobId, btn) {
+      var sl = document.getElementById('postVocalGain');
+      var gain = sl ? parseFloat(sl.value) : 1.5;
+      if (btn) { btn.disabled = true; btn.textContent = 'Starting…'; }
+      try {
+        const r = await fetch('/api/master/rerun', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({job_id: jobId, vocal_gain_db: gain})});
+        const d = await r.json();
+        if (d.ok && d.job_id) {
+          if (typeof pollMaster === 'function') pollMaster(d.job_id);
+        } else {
+          alert('Re-render failed: ' + (d.error || 'unknown'));
+          if (btn) { btn.disabled = false; btn.textContent = '🔄 Re-render full master at this level'; }
+        }
+      } catch(e) {
+        alert('Re-render failed');
+        if (btn) { btn.disabled = false; btn.textContent = '🔄 Re-render full master at this level'; }
+      }
+    }
+    function dlFile(f) {
+      var a = document.createElement('a');
+      a.href = '/download/' + encodeURIComponent(f) + '?dl=1';
+      a.download = f;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+    }
+    async function keepMaster(jobId, btn, keptFile) {
+      if (keptFile) { dlFile(keptFile); if (btn) { btn.textContent = '\u2b07 Downloading\u2026'; } return; }
+      if (btn) { btn.disabled = true; btn.textContent = 'Saving...'; }
+      try {
+        const r = await fetch('/api/master/keep', {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({job_id: jobId})
+        });
+        const d = await r.json();
+        if (d.ok && d.file) {
+          var o = document.getElementById('out');
+          dlFile(d.file);
+          if (o) o.innerHTML = '<span style="color:#00e5a0;">\u2705 Saved to your library \u2014 downloading now: ' + d.file + '</span>';
+          if (btn) { btn.textContent = '\u2705 Saved \u2014 downloading'; btn.insertAdjacentHTML('afterend', '<p style="color:#00e5a0">\u2705 Saved to your library \u2014 your download should start now</p>'); }
+        } else {
+          alert('Save failed: ' + (d.error || 'unknown'));
+          if (btn) { btn.disabled = false; btn.textContent = '⬇ Download'; }
+        }
+      } catch(e) {
+        alert('Save failed');
+        if (btn) { btn.disabled = false; btn.textContent = '⬇ Download'; }
+      }
+    }
+        async function discardMaster(jobId) {
+      if (!confirm('Discard this temp master? It will be deleted immediately.')) return;
+      try {
+        const r = await fetch('/api/master/discard', {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({job_id: jobId})
+        });
+        const d = await r.json();
+        if (d.ok) {
+          document.getElementById('out').innerHTML = '<span style="color:#888;">Temp master discarded.</span>';
+        } else {
+          alert('Discard failed: ' + (d.error || 'unknown'));
+        }
+      } catch(e) {
+        alert('Discard failed');
+      }
+    }
+  } catch(err) {
+    out.textContent = 'Failed: ' + err;
+  }
+});
+</script>
+<script>document.getElementById("autoMode").addEventListener("change", function(){document.getElementById("manualOptions").style.display=this.checked?"none":"block";});document.getElementById("manualOptions").style.display="block";</script>
+<script>
+// On page load: check for active/resumed master jobs and show progress bar
+(async function checkActiveJobs() {
+  try {
+    // Finished masters awaiting download (survives server restarts)
+    try {
+      const pr = await fetch('/api/masters/pending');
+      const pd = await pr.json();
+      if (pd.ok && pd.pending && pd.pending.length) {
+        var out = document.getElementById('out');
+        var html = '<div style="margin:10px 0;padding:10px;border:1px solid #00e5a0;border-radius:8px;">';
+        html += '<div style="color:#00e5a0;margin-bottom:8px;">✅ Finished masters ready to download:</div>';
+        pd.pending.forEach(function(p) {
+          html += '<div style="margin:6px 0;">' + (p.title || p.file) + ' ';
+          html += '<audio controls preload="metadata" src="/temp_master/' + p.job_id.substring(0,8) + '/' + encodeURIComponent(p.file) + '" style="width:100%;height:32px;margin:6px 0;"></audio>';
+          html += '<div style="text-align:right;"><button onclick="keepMaster(\'' + p.job_id + '\',this)" style="position:relative;z-index:300;background:#00e5a0;color:#000;padding:16px 22px;min-height:56px;font-size:17px;font-weight:700;border:none;border-radius:8px;cursor:pointer;">⬇ Download</button></div></div>';
+        });
+        html += '</div>';
+        if (out) out.innerHTML = html + out.innerHTML;
+      }
+    } catch(e) {}
+    const r = await fetch('/api/jobs/active');
+    const j = await r.json();
+    if (j.ok && j.jobs && j.jobs.length > 0) {
+      // Find a master job
+      const mj = j.jobs.find(x => x._kind === 'master' || x._kind === 'stem-master');
+      if (mj) {
+        const out = document.getElementById('out');
+        const prog = document.getElementById('progress');
+        const bar = document.getElementById('bar');
+        const msg = document.getElementById('msg');
+        out.innerHTML = '🔄 Resumed job: ' + (mj._title || mj.job_id) +
+          (mj._resumed ? ' (recovered after interruption)' : '');
+        prog.style.display = 'block';
+        // Poll for progress
+        if (typeof pollMaster === 'function') {
+          pollMaster(mj.job_id);
+        } else {
+          // Fallback simple poll
+          const poll = setInterval(async () => {
+            try {
+              const pr = await fetch('/api/job/' + mj.job_id);
+              const pj = await pr.json();
+              if (pj.progress !== undefined) {
+                bar.style.width = pj.progress + '%';
+                msg.textContent = pj.message || '';
+              }
+              if (pj.status === 'done' || pj.status === 'error') {
+                clearInterval(poll);
+                if (pj.status === 'done') {
+                  // Reload so the finished master renders through the
+                  // pending list WITH its download button (this fallback
+                  // poller previously just said Done! and showed nothing).
+                  msg.textContent = 'Done! Loading your master\u2026';
+                  setTimeout(function(){ location.reload(); }, 900);
+                } else {
+                  msg.textContent = 'Error: ' + (pj.message || 'unknown');
+                }
+              }
+            } catch(e) {}
+          }, 2000);
+        }
+      }
+    }
+  } catch(e) {}
+})();
+</script>
+{% endblock %}

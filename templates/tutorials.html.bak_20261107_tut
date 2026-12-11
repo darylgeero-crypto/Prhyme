@@ -1,0 +1,204 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="phead">
+  <span class="pico spin">🎬</span>
+  <div>
+    <div class="ptitle-row"><h2 class="ptitle">Tutorials</h2></div>
+    <p class="plead">Short guides for everything Prhyme™ does — a few related tools per card, step by step.</p>
+    <p><span class="prhyming-flash">Prhyming</span></p>
+  </div>
+</div>
+
+<h3 class="tut-section">Create</h3>
+<div class="tut-grid">
+  <div class="tut-card">
+    <div class="tut-thumb">♫</div>
+    <div class="tut-body">
+      <h3>Make a Beat</h3>
+      <ol>
+        <li><b>Genre</b> sets the drum feel — Drill, Trap, BoomBap, Jersey Club, Afrobeats and more. <b>Artist</b> shapes it like a specific producer's style instead.</li>
+        <li><b>BPM</b> is the tempo; <b>Length</b> picks a 16/32-bar loop or a full 2:30–3:30 song with intro, verses, hooks and outro.</li>
+        <li><b>Kit</b> picks your drum sounds. Hit Generate, preview it right on the page.</li>
+        <li>Fresh beats land in <b>Recent Generations</b> below — play the last 5 anytime. Hit <b>Download</b> on the one you love to save it to your library; the rest rotate out as you make more.</li>
+      </ol>
+      <p><a class="help-try" href="{{ url_for('beats_page') }}">Try it →</a></p>
+    </div>
+  </div>
+
+  <div class="tut-card">
+    <div class="tut-thumb">🎚</div>
+    <div class="tut-body">
+      <h3>Shape Your Beat</h3>
+      <ol>
+        <li><b>Melody</b> picks the lead instrument (pluck, keys, flute, choir pads and more). <b>Era</b> flavours the whole beat — 90s, 2000s, modern.</li>
+        <li><b>Fills</b>, <b>hat rolls</b>, <b>risers/builds</b>, <b>crash accents</b> and <b>intro/outro</b> add arrangement movement so loops don't feel static.</li>
+        <li><b>Swing</b> loosens the groove, <b>humanize</b> adds tiny timing/velocity imperfections, <b>808 glide</b> slides your bass notes.</li>
+        <li><b>Fast mode</b> renders lighter and quicker — handy on low battery. <b>🕉 Healing</b> swaps drums for Fibonacci melodies, 432 Hz tuning and binaural layers.</li>
+      </ol>
+      <p><a class="help-try" href="{{ url_for('beats_page') }}">Try it →</a></p>
+    </div>
+  </div>
+
+  <div class="tut-card">
+    <div class="tut-thumb">✎</div>
+    <div class="tut-body">
+      <h3>Write Lyrics</h3>
+      <ol>
+        <li><b>Theme</b> sets the subject — street, hustle, faith, love, victory and more.</li>
+        <li><b>Artist style</b> borrows a flow, vocabulary and cadence — you always get an original draft "in the style of," never their actual words.</li>
+        <li>Generate a full song: verses, hook and bridge with phonetic rhyme detection keeping the rhymes fresh.</li>
+        <li>Send any draft to <b>Freestyle</b> to perform it on the teleprompter.</li>
+      </ol>
+      <p><a class="help-try" href="{{ url_for('lyrics_page') }}">Try it →</a></p>
+    </div>
+  </div>
+
+  <div class="tut-card">
+    <div class="tut-thumb">🎛</div>
+    <div class="tut-body">
+      <h3>Kits, Samples &amp; Presets</h3>
+      <ol>
+        <li><b>Soundkits</b> — 6 built-in drum kits (Classic, Punchy, Boomy, Street, Smooth, Hard). Preview every drum before you commit.</li>
+        <li>Upload your own WAV drums to build a <b>custom kit</b>, then select it on the Beats page.</li>
+        <li><b>Samples</b> — upload, tag and preview your own sounds and one-shots.</li>
+        <li><b>Presets</b> — one-tap starting points: curated beat and mastering chains when you don't want to start from zero.</li>
+      </ol>
+      <p><a class="help-try" href="{{ url_for('soundkits_page') }}">Try it →</a></p>
+    </div>
+  </div>
+</div>
+
+<h3 class="tut-section">Produce</h3>
+<div class="tut-grid">
+  <div class="tut-card">
+    <div class="tut-thumb">◉</div>
+    <div class="tut-body">
+      <h3>Master a Track</h3>
+      <ol>
+        <li>Upload your vocal or full track (WAV, MP3 or M4A) and name it.</li>
+        <li><b>Fully Automated Mode</b> (on by default) detects genre, BPM and settings for you — just hit Master. Turn it off for all 32 manual controls.</li>
+        <li><b>Keep original beat</b> is on by default so nothing gets generated behind your back — uncheck it to have a beat built for the track.</li>
+        <li>You get a balanced master at streaming loudness with a full report (LUFS, true peak, BPM, FX used).</li>
+      </ol>
+      <p><a class="help-try" href="{{ url_for('master_page') }}">Try it →</a></p>
+    </div>
+  </div>
+
+  <div class="tut-card">
+    <div class="tut-thumb">🎛</div>
+    <div class="tut-body">
+      <h3>Mastering Controls, Explained</h3>
+      <ol>
+        <li><b>Vocal chain</b> — vocal polish (noise cleanup + clarity), de-esser (tames harsh S sounds), timing fix (nudges off-beat words onto the grid).</li>
+        <li><b>Creative FX</b> — radio, vinyl and TV textures, high/low-pass filters, and BPM-synced echo with mix, feedback and timing controls.</li>
+        <li><b>Mastering</b> — chain preset, loudness target (LUFS), ceiling (dB), multiband compression, dither, fade in/out, and output format (MP3, WAV, FLAC).</li>
+        <li><b>A/B compare</b> (on by default) renders 30-second before/after previews so you can hear exactly what the master did.</li>
+      </ol>
+      <p><a class="help-try" href="{{ url_for('master_page') }}">Try it →</a></p>
+    </div>
+  </div>
+
+  <div class="tut-card">
+    <div class="tut-thumb">🎚</div>
+    <div class="tut-body">
+      <h3>Studio (DAW)</h3>
+      <ol>
+        <li>Stack beats, vocals and samples across <b>8 timeline tracks</b>. Drag clips to move them, drag edges to trim.</li>
+        <li>Mix with per-track volume, mute/solo and the master fader.</li>
+        <li>Hit record to lay vocals straight into the timeline over your beat.</li>
+        <li>Bounce the whole session to a finished mixdown file.</li>
+      </ol>
+      <p><a class="help-try" href="{{ url_for('studio_page') }}">Try it →</a></p>
+    </div>
+  </div>
+
+  <div class="tut-card">
+    <div class="tut-thumb">🎧</div>
+    <div class="tut-body">
+      <h3>Stems: Separate &amp; Master</h3>
+      <ol>
+        <li><b>Separate</b> — upload any track and split it into <b>Vocals</b>, <b>Instrumental</b>, plus an auto-generated <b>SFX</b> layer (risers, impacts and whooshes placed at section changes).</li>
+        <li>Download each layer on its own for remixes and edits.</li>
+        <li><b>Stem mastering</b> — upload 2–8 stems (vocals, drums, bass, synths…) and the Master page balances them into one polished stereo mix.</li>
+      </ol>
+      <p><a class="help-try" href="{{ url_for('separate_page') }}">Try it →</a></p>
+    </div>
+  </div>
+</div>
+
+<h3 class="tut-section">Perform</h3>
+<div class="tut-grid">
+  <div class="tut-card">
+    <div class="tut-thumb">🎧</div>
+    <div class="tut-body">
+      <h3>Live DJ</h3>
+      <ol>
+        <li>Load tracks into <b>Deck A and Deck B</b> — your generated beats or your own uploads.</li>
+        <li>Blend with the <b>crossfader</b>, tempo sliders and 3-band EQ. <b>SYNC</b> beatmatches for you; set <b>cue points</b> to jump around a track.</li>
+        <li>Or hand it to <b>auto-mix</b>: it lines up the next track by BPM and blends with a crossfade transition.</li>
+      </ol>
+      <p><a class="help-try" href="{{ url_for('dj_page') }}">Try it →</a></p>
+    </div>
+  </div>
+
+  <div class="tut-card">
+    <div class="tut-thumb">🎤</div>
+    <div class="tut-body">
+      <h3>Freestyle Assister</h3>
+      <ol>
+        <li>The <b>teleprompter</b> highlights your lyrics word-by-word on the beat while you perform.</li>
+        <li>Generate a full draft verse, or get <b>phrase sparks</b> — fresh lines fed to you every few bars.</li>
+        <li><b>Rhyme-word mode</b> flashes one rhyme word per bar to keep your flow going when you're stuck.</li>
+        <li>Pick any beat to freestyle over, or use the built-in click track.</li>
+      </ol>
+      <p><a class="help-try" href="{{ url_for('freestyle_page') }}">Try it →</a></p>
+    </div>
+  </div>
+
+  <div class="tut-card">
+    <div class="tut-thumb">🎬</div>
+    <div class="tut-body">
+      <h3>Make a Video</h3>
+      <ol>
+        <li><b>Lyric video</b> — your track with animated lyrics on screen, ready to post.</li>
+        <li><b>Selfie video</b> — your footage synced to your audio.</li>
+        <li><b>Performance cut</b> — an edit-style cut of your clips timed to the track.</li>
+      </ol>
+      <p><a class="help-try" href="{{ url_for('video_page') }}">Try it →</a></p>
+    </div>
+  </div>
+</div>
+
+<h3 class="tut-section">Library</h3>
+<div class="tut-grid">
+  <div class="tut-card">
+    <div class="tut-thumb">♫</div>
+    <div class="tut-body">
+      <h3>Player, Files &amp; Tools</h3>
+      <ol>
+        <li><b>Player</b> — your generated tracks always list first, then Music, then Downloads. The Now Playing card gives you big artwork and controls; <b>Search Online</b> finds any song on Spotify, YouTube and SoundCloud.</li>
+        <li><b>Files</b> — every generated track, upload and temp file with inline players, downloads and deletes. <b>History</b> keeps every render re-downloadable.</li>
+        <li><b>Tools</b> — trim audio, normalize loudness, karaoke (vocal cut), make ringtones, detect key. <b>Convert</b> turns any audio file into WAV, MP3, OGG, FLAC or M4A.</li>
+      </ol>
+      <p><a class="help-try" href="{{ url_for('player_page') }}">Try it →</a></p>
+    </div>
+  </div>
+</div>
+
+<h3 class="tut-section">Assistant</h3>
+<div class="tut-grid">
+  <div class="tut-card">
+    <div class="tut-thumb">🤖</div>
+    <div class="tut-body">
+      <h3>Rokdabus Prhyme</h3>
+      <ol>
+        <li>Your in-app assistant — ask about production, songwriting, the music business, or how any Prhyme™ feature works.</li>
+        <li><b>Voice mode</b> talks back with natural pacing — good for hands-free in the studio.</li>
+        <li>On the DJ page he hypes your set with shout-outs and transition announcements.</li>
+        <li>He carries 10 producer wisdom tips plus genre-specific advice, so the answers stay practical.</li>
+      </ol>
+      <p><a class="help-try" href="{{ url_for('rokdabus_page') }}">Try it →</a></p>
+    </div>
+  </div>
+</div>
+{% endblock %}
