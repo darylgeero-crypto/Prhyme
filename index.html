@@ -23,8 +23,11 @@ a{color:#ffb59d;display:inline-block;padding:6px 2px}
 .topbar nav{display:flex;flex-wrap:wrap;gap:4px}
 .poster{margin:0 auto 16px;text-align:center;position:relative}
 .poster-wrap{position:relative;max-width:980px;margin:0 auto}
-.poster-play{position:absolute;left:71%;right:.8%;top:81.5%;bottom:1.2%;width:auto;height:auto;flex:none;min-height:0;padding:0;background:transparent;border:0;box-shadow:none;color:transparent;font-size:clamp(14px,2.4vw,24px);border-radius:14px;z-index:2;cursor:pointer}
-.poster-play.playing{background:rgba(255,210,0,.92);color:#111;border:2px solid #111}
+.poster-play{position:absolute;left:71%;right:.8%;top:81.5%;bottom:1.2%;width:auto;height:auto;flex:none;min-height:0;padding:0 4%;background:linear-gradient(180deg,#ffe45c,#ffc400 55%,#f5a800);border:3px solid #111;box-shadow:inset 0 0 0 3px #fff3b0,0 0 22px rgba(255,196,0,.55);color:#111;font-weight:900;letter-spacing:.02em;line-height:1.05;font-size:clamp(13px,2.6vw,30px);border-radius:clamp(10px,1.8vw,22px);z-index:2;cursor:pointer}
+.poster-play.playing{background:linear-gradient(180deg,#111,#222);color:#ffd200;border-color:#ffd200}
+.poster-play{display:flex;align-items:center;justify-content:center;gap:6%}
+.pp-icon{font-size:2em;line-height:1}
+.pp-text{text-align:left;line-height:1.02}
 .poster-play:active{transform:translateY(1px)}
 .poster img{display:block;width:100%;max-width:980px;height:auto;aspect-ratio:3/2;object-fit:contain;margin:0 auto;border:1px solid #2d2d35;border-radius:14px;background:#000}
 .poster figcaption{color:#c9c2b2;font-size:.95rem;margin-top:8px}
@@ -117,7 +120,7 @@ button:active{transform:translateY(1px)}
 <p>Prhyme / Laying first round beatdowns to all around since 2026</p>
 <p><a class="brand-btn" href="./#decoders">INYOFACEDRUMS(TM)</a></p>
 <div class="topbar"><nav aria-label="Prhyme"><a href="./#decoders">Decoders</a><a href="./#genres">Genres</a><a href="./#daw">DAW</a><a href="./#converter">Converter</a><a href="./#lyrics">Lyrics</a><a href="./#social">Social</a><a href="./#colab">Co-Lab</a><a href="./#store">Store</a><a href="./#distribution">Distribution</a><a href="./#platform">Platform</a><a href="./#qa">QA</a><a href="./#governance">Governance</a><a href="./#readiness">Readiness</a></nav><span><a href="https://www.soundclick.com/Rapmosfieryk">SoundClick</a> · <a href="https://www.youtube.com/channel/UCHoyICo8YZI4ey-wQu-5Xlg">YouTube</a></span></div>
-<figure class="poster"><div class="poster-wrap"><img src="poster.jpg" width="1536" height="1024" alt="INYOFACEDRUMS(TM) decoder poster" fetchpriority="high" decoding="async"><button id="posterGenPlay" class="poster-play" type="button" aria-label="Generate and play">▶ GENERATE &amp; PLAY</button></div><figcaption>DECODER POSTER — vault codes in, beats out</figcaption></figure>
+<figure class="poster"><div class="poster-wrap"><img src="poster.jpg" width="1536" height="1024" alt="INYOFACEDRUMS(TM) decoder poster" fetchpriority="high" decoding="async"><button id="posterGenPlay" class="poster-play" type="button" aria-label="Generate and play"><span class="pp-icon">▶</span><span class="pp-text">GENERATE<br>&amp; PLAY</span></button></div><figcaption>DECODER POSTER — vault codes in, beats out</figcaption></figure>
 <section class="wide" id="start" style="margin-bottom:16px"><h2>Start Here</h2>
 <p>1. Pick a genre. 2. New Beat to audition. 3. Use This Beat hands it to the DAW, choices preserved. Rokdabus guides, never blocks.</p>
 <div class="row"><button id="newBeat">NEW BEAT</button> <button id="useBeat" class="secondary">USE THIS BEAT</button></div>
@@ -323,12 +326,12 @@ function fmt(r){return r.code+" | "+r.decoder+" | "+r.genre+" | "+r.bpm+" BPM | 
 function renderVars(){$("variations").innerHTML="";variations.forEach(function(r,i){var b=document.createElement("button");b.className="secondary";b.textContent="VAR "+(i+1)+" "+r.genre+" "+r.bpm;b.setAttribute("aria-pressed",current===r?"true":"false");b.onclick=function(){current=r;$("code").value=r.code;$("engine").value=r.decoder;$("out").textContent="Decoded "+fmt(r);$("beatOut").textContent="Auditioning: "+fmt(r);renderVars()};$("variations").appendChild(b)})}
 var _new=$("newBeat").onclick;$("newBeat").onclick=function(){_new();if(current){variations.push(current);if(variations.length>10)variations.shift();renderVars()}};
 var actx=null,playTimer=null,playStep=0,master=null;
-function stopPlay(){if(playTimer)clearInterval(playTimer);playTimer=null;var b=$("posterGenPlay");b.classList.remove("playing");b.textContent="▶ GENERATE & PLAY"}
+function stopPlay(){if(playTimer)clearInterval(playTimer);playTimer=null;var b=$("posterGenPlay");b.classList.remove("playing");b.innerHTML='<span class="pp-icon">▶</span><span class="pp-text">GENERATE<br>&amp; PLAY</span>'}
 function tone(f,t,d,type,g){var o=actx.createOscillator(),v=actx.createGain();o.type=type;o.frequency.setValueAtTime(f,t);v.gain.setValueAtTime(g,t);v.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(v);v.connect(master||actx.destination);o.start(t);o.stop(t+d+.02)}
 function noise(t,d,g,hp){var b=actx.createBuffer(1,actx.sampleRate*d,actx.sampleRate),ch=b.getChannelData(0);for(var i=0;i<ch.length;i++)ch[i]=Math.random()*2-1;var s=actx.createBufferSource();s.buffer=b;var f=actx.createBiquadFilter();f.type="highpass";f.frequency.value=hp;var v=actx.createGain();v.gain.setValueAtTime(g,t);v.gain.exponentialRampToValueAtTime(.001,t+d);s.connect(f);f.connect(v);v.connect(master||actx.destination);s.start(t)}
 function playBeat(){if(!current)return;if(!actx){actx=new (window.AudioContext||window.webkitAudioContext)();master=actx.createGain();master.gain.value=1.6;var comp=actx.createDynamicsCompressor();master.connect(comp);comp.connect(actx.destination)}stopPlay();playStep=0;
 var roots={A:55,C:65.41,D:73.42,E:82.41,F:87.31,G:98},root=roots[current.key]||55,stepMs=60000/current.bpm/4;
-var btn=$("posterGenPlay");btn.classList.add("playing");btn.textContent="■ STOP "+current.bpm+" BPM";
+var btn=$("posterGenPlay");btn.classList.add("playing");btn.innerHTML='<span class="pp-icon">■</span><span class="pp-text">STOP<br>'+current.bpm+' BPM</span>';
 actx.resume();tone(150,actx.currentTime+.01,.25,"sine",1);noise(actx.currentTime+.01,.08,.4,6000);
 playTimer=setInterval(function(){var t=actx.currentTime+.02,s=playStep%16,bar=Math.floor(playStep/16)%4;
 if(s===0||s===8||(s===10&&bar%2===1))tone(120,t,.22,"sine",.9);
