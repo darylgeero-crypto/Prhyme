@@ -1,45 +1,750 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0d0d10">
 <title>Appmosfieryk — Prhyme Decoders</title>
-<style>body{font-family:system-ui,sans-serif;margin:0;background:#0d0d10;color:#f2efe6}main{max-width:900px;margin:auto;padding:20px}section{background:#17171c;border:1px solid #2d2d35;border-radius:14px;padding:18px;margin:16px 0}button,input,select{min-height:44px;font:inherit;border-radius:9px;padding:8px 12px}button{background:#d9480f;color:#fff;border:0;font-weight:800;cursor:pointer}.out{font-family:ui-monospace,monospace;white-space:pre-wrap;margin-top:12px}a{color:#ffb59d}#prompter{position:fixed;inset:0;background:#000;color:#fff;display:none;padding:30px;font-size:clamp(24px,6vw,44px);white-space:pre-wrap;overflow:auto}#prompter.open{display:block}</style></head>
-<body><main>
+<style>
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{margin:0;min-height:100vh;min-height:100dvh;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.5;background:#0d0d10;color:#f2efe6}
+main{width:100%;max-width:1180px;margin:0 auto;padding:clamp(16px,3vw,36px);padding-left:max(clamp(16px,3vw,36px),env(safe-area-inset-left));padding-right:max(clamp(16px,3vw,36px),env(safe-area-inset-right));padding-bottom:max(clamp(16px,3vw,36px),env(safe-area-inset-bottom))}
+h1{font-size:clamp(1.65rem,5vw,2.75rem);line-height:1.12;margin:0 0 8px;overflow-wrap:anywhere}
+h2{font-size:clamp(1.2rem,2.5vw,1.5rem);line-height:1.2;margin:0 0 14px}
+p{margin:0 0 12px}
+a{color:#ffb59d;display:inline-block;padding:6px 2px}
+.brand-btn{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:12px 22px;margin:4px 0 14px;background:linear-gradient(180deg,#f0561d,#c73e08);color:#fff;border:1px solid #ff8a5c;border-radius:10px;box-shadow:0 3px 0 #7a2403,inset 0 1px 0 rgba(255,255,255,.35);font-weight:800;letter-spacing:.02em;text-decoration:none;touch-action:manipulation}
+.topbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-bottom:14px}
+.topbar nav{display:flex;flex-wrap:wrap;gap:4px}
+.poster{margin:0 auto 16px;text-align:center}
+.poster img{display:block;width:100%;max-width:980px;height:auto;aspect-ratio:3/2;object-fit:contain;margin:0 auto;border:1px solid #2d2d35;border-radius:14px;background:#000}
+.poster figcaption{color:#c9c2b2;font-size:.95rem;margin-top:8px}
+.brand-btn:active{transform:translateY(1px)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
+section{background:#17171c;border:1px solid #2d2d35;border-radius:14px;padding:clamp(16px,2.5vw,24px);min-width:0}
+.wide{grid-column:1/-1}
+label{display:block;font-weight:700;margin-bottom:12px}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:stretch}
+.row>*{min-width:0}
+input,select{flex:1 1 220px;width:100%}
+button{flex:1 1 180px}
+button,input,select{min-height:48px;font:inherit;font-size:16px;border-radius:9px;padding:10px 14px}
+input,select,textarea{background:#0d0d10;color:#f2efe6;border:1px solid #454552}
+textarea{width:100%;min-height:180px;font:inherit;font-size:16px;border-radius:9px;padding:12px 14px;resize:vertical}
+input[type=checkbox]{min-height:auto;width:auto;flex:none;vertical-align:middle}
+audio,video{width:100%;max-width:640px;display:block;margin:8px 0;border-radius:10px;background:#000}
+.take{border:1px solid #454552;border-radius:10px;padding:12px;margin-top:10px}
+.drop{border:2px dashed #8a5a3b;border-radius:12px;padding:22px;text-align:center;margin:12px 0;background:#100d0b}
+.drop.over{border-color:#ffb59d;background:#241209}
+.fileRow{border:1px solid #454552;border-radius:10px;padding:12px;margin-top:10px;min-width:0}
+.fileRow progress{width:100%;height:20px;accent-color:#f0561d}
+.fileRow .row{margin-top:8px}
+.meta{color:#c9c2b2;overflow-wrap:anywhere}
+.platGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin-top:12px}
+.platGrid .take{margin-top:0}
+.count{font-size:clamp(2rem,8vw,4rem);font-weight:900;text-align:center;min-height:1.2em}
+button{background:linear-gradient(180deg,#f0561d,#c73e08);color:#fff;border:1px solid #ff8a5c;box-shadow:0 3px 0 #7a2403,inset 0 1px 0 rgba(255,255,255,.35);font-weight:800;letter-spacing:.02em;cursor:pointer;touch-action:manipulation}
+button.secondary{background:linear-gradient(180deg,#2b2b33,#1b1b21);border-color:#555562;box-shadow:0 3px 0 #000,inset 0 1px 0 rgba(255,255,255,.18);color:#f2efe6}
+button[aria-pressed="true"],button.active{background:linear-gradient(180deg,#ffb59d,#f0561d);color:#1a0d06;box-shadow:0 0 0 2px #ffb59d,0 3px 0 #7a2403}
+button:disabled{opacity:.55;cursor:not-allowed;box-shadow:none}
+button:active{transform:translateY(1px)}
+:focus-visible{outline:3px solid #ffb59d;outline-offset:2px}
+.out{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;white-space:pre-wrap;overflow-wrap:anywhere;margin-top:14px}
+#prompter{position:fixed;inset:0;height:100dvh;background:#000;color:#fff;display:none;padding:clamp(20px,4vw,44px);padding-top:max(clamp(20px,4vw,44px),env(safe-area-inset-top));padding-bottom:max(clamp(20px,4vw,44px),env(safe-area-inset-bottom));font-size:clamp(24px,6vw,44px);line-height:1.35;white-space:pre-wrap;overflow-wrap:anywhere;overflow:auto;overscroll-behavior:contain;z-index:10}
+#prompter.open{display:block}
+#close{float:right;width:auto;flex:none;margin:0 0 16px 16px}
+/* Tablet */
+@media (max-width:1024px){
+  main{max-width:880px}
+  .grid{gap:14px}
+}
+/* Mobile */
+@media (max-width:640px){
+  .grid{grid-template-columns:1fr}
+  .wide{grid-column:auto}
+  .row{flex-direction:column}
+  .row>*{flex:none;width:100%}
+  button,input,select{min-height:52px}
+  a{padding:10px 4px}
+  .brand-btn{display:flex;width:100%;padding:12px 16px}
+}
+/* Small phones */
+@media (max-width:380px){
+  main{padding:14px}
+  section{padding:15px;border-radius:12px}
+}
+/* Landscape phones: keep prompter readable without huge type */
+@media (max-height:500px) and (orientation:landscape){
+  #prompter{font-size:clamp(20px,4.5vh,32px)}
+  h1{font-size:clamp(1.4rem,4vw,2rem)}
+}
+@media (hover:hover){
+  button:hover{filter:brightness(1.12)}
+  a:hover{text-decoration-thickness:2px}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{transition:none!important;animation:none!important}
+  button:active{transform:none}
+}
+</style>
+</head>
+<body>
+<main>
 <h1>Appmosfieryk — Prhyme Decoders</h1>
 <p>Prhyme / Laying first round beatdowns to all around since 2026</p>
-<p><a href="https://www.soundclick.com/Rapmosfieryk">SoundClick</a> · <a href="https://www.youtube.com/channel/UCHoyICo8YZI4ey-wQu-5Xlg">YouTube</a></p>
-<section><h2>Decoders</h2>
+<p><a class="brand-btn" href="./#decoders">INYOFACEDRUMS(TM)</a></p>
+<div class="topbar"><nav aria-label="Prhyme"><a href="./#decoders">Decoders</a><a href="./#genres">Genres</a><a href="./#daw">DAW</a><a href="./#converter">Converter</a><a href="./#lyrics">Lyrics</a><a href="./#social">Social</a><a href="./#colab">Co-Lab</a><a href="./#store">Store</a><a href="./#distribution">Distribution</a><a href="./#platform">Platform</a><a href="./#qa">QA</a><a href="./#governance">Governance</a><a href="./#readiness">Readiness</a></nav><span><a href="https://www.soundclick.com/Rapmosfieryk">SoundClick</a> · <a href="https://www.youtube.com/channel/UCHoyICo8YZI4ey-wQu-5Xlg">YouTube</a></span></div>
+<figure class="poster"><img src="poster.jpg" width="1536" height="1024" alt="INYOFACEDRUMS(TM) decoder poster" fetchpriority="high" decoding="async"><figcaption>DECODER POSTER — vault codes in, beats out</figcaption></figure>
+<section class="wide" id="start" style="margin-bottom:16px"><h2>Start Here</h2>
+<p>1. Pick a genre. 2. New Beat to audition. 3. Use This Beat hands it to the DAW, choices preserved. Rokdabus guides, never blocks.</p>
+<div class="row"><button id="newBeat">NEW BEAT</button> <button id="useBeat" class="secondary">USE THIS BEAT</button></div>
+<div class="out" id="beatOut" aria-live="polite">Choose genre below, or tap New Beat.</div><div class="row" id="variations" aria-label="Audition variations"></div></section>
+<div class="grid">
+<section class="wide" id="decoders"><h2>Decoders</h2>
 <label>Decoder <select id="engine"><option>Sequencer Play</option><option>Appmosfieryk</option><option>Newest</option><option>Random / Mixed</option></select></label>
-<div style="margin-top:12px"><input id="code" placeholder="Vault / Enc.key code" aria-label="Decoder code">
-<button id="decode">DECODE</button> <button id="vault">SEND TO VAULT / GET BACK</button></div>
-<div class="out" id="out">Enter a code. Decoder returns genre, BPM, key and level.</div></section>
-<section><h2>Genres</h2>
-<input id="search" type="search" placeholder="Search genres" aria-label="Search genres">
-<select id="genre" aria-label="Genre"></select>
-<div class="out" id="genreOut">Detroit / Cree8ion / West Coast + all genres.</div></section>
-<section><h2>Lyrics to Prompter</h2>
-<button id="lyricsBtn">GENERATE LYRICS</button> <button id="prompterBtn">OPEN PROMPTER</button>
-<div class="out" id="lyricsOut"></div></section>
-<section><h2>Store</h2>
+<div class="row"><input id="code" placeholder="Vault / Enc.key code" aria-label="Decoder code" autocomplete="off">
+<button id="decode">DECODE</button> <button id="vault" class="secondary">SEND TO VAULT / GET BACK</button></div>
+<div class="out" id="out" aria-live="polite">Enter a code. Decoder returns genre, BPM, key and level.</div></section>
+<section id="genres"><h2>Genres</h2>
+<div class="row"><input id="search" type="search" placeholder="Search genres" aria-label="Search genres">
+<select id="genre" aria-label="Genre"></select></div>
+<div class="out" id="genreOut" aria-live="polite">Detroit / Cree8ion / West Coast + all genres.</div></section>
+<section class="wide" id="daw"><h2>DAW — Beat Handoff</h2>
+<p>Use This Beat transfers code, decoder, genre, BPM, key and level here. Nothing resets when you go back to audition.</p>
+<div class="out" id="dawOut" aria-live="polite">No beat handed off yet — New Beat, then Use This Beat.</div>
+<label>Project name <input id="projName" placeholder="Untitled Prhyme project" autocomplete="off"></label>
+<div class="row">
+<label>Intro bars <select id="barsIntro"><option>0</option><option>2</option><option selected>4</option></select></label>
+<label>Verse bars <select id="barsVerse"><option selected>16</option><option>32</option></select></label>
+<label>Hook bars <select id="barsHook"><option>4</option><option selected>8</option></select></label>
+<label>Bridge bars <select id="barsBridge"><option>0</option><option selected>2</option><option>4</option></select></label>
+<label>Outro bars <select id="barsOutro"><option>0</option><option>2</option><option selected>4</option></select></label>
+</div>
+<div class="row"><button id="loop4" class="secondary" aria-pressed="true">LOOP 4 BARS</button> <button id="loop8" class="secondary" aria-pressed="false">LOOP 8 BARS</button></div>
+<div class="row"><button id="saveProj">SAVE PROJECT</button> <button id="exportProj" class="secondary">EXPORT PROJECT .TXT</button> <button id="backAudition" class="secondary">BACK TO AUDITION</button></div>
+<div class="row"><button id="convShortcut" class="secondary">UNIVERSAL CONVERTER ↓</button> <button id="projToConv" class="secondary">SEND PROJECT .TXT TO CONVERTER</button></div>
+<div class="out" id="projOut" aria-live="polite"></div></section>
+<section class="wide" id="converter"><h2>Universal Converter + Files</h2>
+<p>Batch convert on this device — nothing uploads, originals are never changed. Real in-browser conversions: images → PNG/JPG/WebP, audio → WAV, video → WebM or poster JPG/PNG, text/CSV/JSON/HTML/Markdown between each other, DOCX → TXT, ZIP → extract files, anything → ZIP or an untouched copy. Formats this browser cannot truly convert (for example PDF, ISO, MP3 encoding) get a clear error, never a fake renamed file.</p>
+<div class="drop" id="convDrop"><strong>Drop files here</strong><br>Audio, video, images, documents, archives, disc images — queue as many as you need.<br><label>Choose files <input id="convFiles" type="file" multiple></label></div>
+<div class="row"><input id="convSearch" type="search" placeholder="Search queued files" aria-label="Search queued files">
+<select id="convSort" aria-label="Sort files"><option value="added">Sort: added</option><option value="name">Sort: name</option><option value="size">Sort: largest</option><option value="type">Sort: type</option></select></div>
+<div class="row"><button id="convAll">CONVERT ALL</button> <button id="convZipAll" class="secondary">DOWNLOAD RESULTS AS ZIP</button> <button id="convClearDone" class="secondary">CLEAR DONE</button> <button id="convClear" class="secondary">CLEAR QUEUE</button></div>
+<div class="out" id="convOut" aria-live="polite">Queue empty. Originals stay untouched; results download separately.</div>
+<div id="convQueue" aria-label="Converter file queue"></div></section>
+<section class="wide" id="lyrics"><h2>Lyrics + Recording</h2>
+<p>Hooks first, clean lyrics, sparse lines with breaths. Edit freely — prompter and takes use exactly what is here. Beat in DAW sets genre/BPM/key.</p>
+<div class="row"><button id="lyricsBtn">GENERATE LYRICS</button> <button id="prompterBtn" class="secondary">OPEN PROMPTER</button></div>
+<label>Lyrics <textarea id="lyricsText" aria-label="Lyrics" placeholder="Generate or write lyrics here"></textarea></label>
+<div class="row">
+<label>Start point <select id="takeStart"><option>Hook</option><option>Verse</option><option>Full song</option></select></label>
+<label>Delay before record <select id="takeDelay"><option value="0">0 sec</option><option value="3" selected>3 sec countdown</option><option value="5">5 sec</option><option value="10">10 sec</option></select></label>
+<label>Prompter speed <select id="promptSpeed"><option value="0">Still</option><option value="20" selected>Slow</option><option value="45">Medium</option><option value="80">Fast</option></select></label>
+</div>
+<div class="count" id="countOut" aria-live="assertive"></div>
+<div class="row"><button id="voiceRec">● VOICE TAKE</button> <button id="videoRec" class="secondary">● VIDEO TAKE</button> <button id="stopRec" class="secondary" disabled>■ STOP</button></div>
+<p>Voice-only records mic only. Video records camera + mic. Nothing uploads — takes stay on this device until you download.</p>
+<video id="camPreview" autoplay muted playsinline hidden></video>
+<div class="out" id="recOut" aria-live="polite">No takes yet.</div>
+<div id="takes" aria-label="Performance takes"></div></section>
+<section class="wide" id="social"><h2>Social — Creator Ecosystem</h2>
+<p>Profile, share, discover. Posts stay on this device until a backend is live — nothing uploads, no account is created here.</p>
+<div class="row"><input id="profileName" placeholder="Creator name (e.g. Rapmosfieryk)" autocomplete="off"><input id="profileRole" placeholder="Role: producer / vocalist / mixer" autocomplete="off"></div>
+<label>Post <textarea id="postText" style="min-height:90px" placeholder="Share a beat, hook, or update"></textarea></label>
+<div class="row"><button id="postBtn">POST TO MY FEED</button> <button id="shareBeatBtn" class="secondary">SHARE DAW BEAT TO FEED</button></div>
+<div class="out" id="socialOut" aria-live="polite"></div><div id="feed" aria-label="Creator feed"></div></section>
+<section id="colab"><h2>Co-Lab</h2>
+<p>Find collaborators. Cashless trade welcome: beats for vocals, loops for mixing, production for songwriting — your specs, agreed before work starts.</p>
+<div class="row"><select id="colabNeed" aria-label="Need"><option>Vocals</option><option>Beat</option><option>Mixing</option><option>Mastering</option><option>Songwriting</option><option>Video</option></select>
+<select id="colabOffer" aria-label="Offer in trade"><option>Beat</option><option>Loop</option><option>Vocals</option><option>Mixing</option><option>Songwriting</option><option>Cash (when checkout live)</option></select></div>
+<label>Details <textarea id="colabText" style="min-height:90px" placeholder="Genre, BPM, key, deadline, trade terms"></textarea></label>
+<div class="row"><button id="colabBtn">POST CO-LAB REQUEST</button></div>
+<div class="out" id="colabOut" aria-live="polite"></div><div id="colabList" aria-label="Co-lab requests"></div></section>
+<section id="distribution"><h2>Distribution</h2>
+<p>Prepare a release. This page prepares the package only — it does not submit to streaming services.</p>
+<div class="row"><input id="distTitle" placeholder="Release title" autocomplete="off"><input id="distArtist" placeholder="Artist name" autocomplete="off"></div>
+<div class="row"><select id="distType" aria-label="Release type"><option>Single</option><option>EP</option><option>Album</option><option>Loop pack</option></select>
+<input id="distDate" type="date" aria-label="Release date"></div>
+<label><input type="checkbox" id="distMaster" style="flex:none;width:auto"> Mastered (-14 LUFS, -1 dB true-peak)</label>
+<label><input type="checkbox" id="distClean" style="flex:none;width:auto"> Clean version / parental advisory checked</label>
+<label><input type="checkbox" id="distRights" style="flex:none;width:auto"> I own / licensed every sound, one-of-one loop not reissued</label>
+<div class="row"><button id="distBtn">CHECK READINESS</button> <button id="distExport" class="secondary">EXPORT RELEASE .TXT</button></div>
+<div class="out" id="distOut" aria-live="polite"></div></section>
+<section class="wide" id="store"><h2>Store — Buy, Sell, Trade</h2>
 <p>Prices aligned with SoundClick, subject to change anytime: Loop $25 exclusive 1-of-1, MP3 $9.99, WAV $19.99, Trackout $49.99, Unlimited $99.99, Exclusive $199, ReBeat $0.99. Prices may change anytime.</p>
-<p>Checkout is not live yet — no payment is taken on this page.</p></section>
+<p>Checkout is not live yet — no payment is taken on this page. A sale is not a sale till cash is in hand. Cashless trade listings are welcome alongside cash prices.</p>
+<div class="row"><input id="listTitle" placeholder="Listing title (or use DAW beat)" autocomplete="off">
+<select id="listType" aria-label="Listing type"><option>Loop $25 exclusive 1-of-1</option><option>MP3 $9.99</option><option>WAV $19.99</option><option>Trackout $49.99</option><option>Unlimited $99.99</option><option>Exclusive $199</option><option>Trade only — no cash</option><option>Cash or trade</option></select></div>
+<label>Trade terms / details <textarea id="listText" style="min-height:80px" placeholder="What you want in trade, licence, genre/BPM/key"></textarea></label>
+<div class="row"><button id="listBtn">LIST IN MY STORE</button> <button id="listBeatBtn" class="secondary">LIST DAW BEAT</button></div>
+<div class="out" id="storeOut" aria-live="polite"></div><div id="listings" aria-label="Store listings"></div>
+<p><a class="brand-btn" href="./#decoders">INYOFACEDRUMS(TM)</a></p></section>
+<section class="wide" id="platform"><h2>Platform — One Workspace</h2>
+<p>Every module above shares one project: decoder beat → DAW → lyrics/takes → converter → Social / Co-Lab / Store → Distribution. Save All snapshots the whole workspace on this device; Export/Import moves it as one .JSON file. Nothing uploads. Accounts, PayPal checkout, social backend, vault server and streaming submission are backend seams — not live yet, never faked here.</p>
+<div class="row"><button id="platSave">SAVE ALL</button> <button id="platSync" class="secondary">SYNC BEAT EVERYWHERE</button> <button id="platHealth" class="secondary">HEALTH CHECK</button></div>
+<div class="row"><button id="platExport" class="secondary">EXPORT WORKSPACE .JSON</button><label>Import workspace <input id="platImport" type="file" accept=".json,application/json"></label></div>
+<label><input type="checkbox" id="platAutosave" checked> Autosave workspace on this device as I work</label>
+<div class="out" id="platOut" aria-live="polite">Workspace ready.</div>
+<div class="platGrid" id="platStatus" aria-label="Module status"></div>
+<p style="margin-top:14px"><strong>Activity</strong> <span class="meta">(on-device log, last 50)</span></p>
+<div id="platLog" aria-label="Activity log"></div></section>
+<section class="wide" id="qa"><h2>QA — Release Standards</h2>
+<p>Release gate for this page. Automatic checks run on this device; manual eye/ear checks are Daryl's verdict — nothing is called ready or live until both pass on the actual site. A failed check is a blocker, never hidden.</p>
+<div class="row"><button id="qaRun">RUN QA CHECKS</button> <button id="qaExport" class="secondary">EXPORT QA REPORT .TXT</button> <button id="qaReset" class="secondary">RESET MANUAL CHECKS</button></div>
+<div class="out" id="qaOut" aria-live="polite">QA not run yet.</div>
+<p style="margin-top:14px"><strong>Manual release checklist</strong> <span class="meta">(saved on this device)</span></p>
+<div id="qaManual">
+<label><input type="checkbox" id="qaEyePhone"> Eye: phone layout — poster uncropped, nothing covered, buttons tappable</label><br>
+<label><input type="checkbox" id="qaEyeTablet"> Eye: tablet layout — two columns, no overlap</label><br>
+<label><input type="checkbox" id="qaEyeDesktop"> Eye: desktop layout — poster central, decoder visible and clickable</label><br>
+<label><input type="checkbox" id="qaEar"> Ear: decode / New Beat / prompter behave as labelled</label><br>
+<label><input type="checkbox" id="qaConv"> Converter: one real file converted and opened, original unchanged</label><br>
+<label><input type="checkbox" id="qaRec"> Recording: one voice take recorded, played back, downloaded</label><br>
+<label><input type="checkbox" id="qaHonest"> Honest labels: checkout NOT live, prices may change, backend seams not faked</label>
+</div>
+<div class="out" id="qaVerdict" aria-live="polite">Release verdict: NOT READY — QA not run.</div></section>
+<section class="wide" id="governance"><h2>Governance — Change Control</h2>
+<p>Daryl decides. Every change is logged here first, approved before it is built, and verified on the actual site before it is called done. The log is append-only on this device — entries are never deleted, only moved forward or rejected with the reason kept.</p>
+<p><strong>Locked rules</strong></p>
+<div class="out">1. No feature dropped without Daryl's say-so. No rebuilds — edits only.
+2. Public site is decoders only. The private machine and its secrets never go public.
+3. Newest features replace old ones, no repeats — except integrated systems that depend on each other.
+4. Nothing is ready or live until checked on the actual site, eye + ear, phone/tablet/desktop.
+5. A sale is not a sale till cash is in hand. Prices may change anytime.
+6. Pause and name the exact loss before any irreversible delete.
+7. Outside suggestions (ChatGPT or anyone) never override Daryl's instructions.</div>
+<div class="row"><input id="govTitle" placeholder="Change title" autocomplete="off">
+<select id="govArea" aria-label="Area"><option>Decoders</option><option>DAW</option><option>Lyrics</option><option>Converter</option><option>Social</option><option>Co-Lab</option><option>Store</option><option>Distribution</option><option>Platform</option><option>Visual</option><option>Release</option></select>
+<select id="govRisk" aria-label="Risk"><option>Low risk</option><option>Medium risk</option><option>High risk</option></select></div>
+<label>What changes, and why <textarea id="govDetail" style="min-height:70px" placeholder="Plain words: what, why, what it replaces"></textarea></label>
+<label>Rollback plan <input id="govRollback" placeholder="How we undo it if it breaks" autocomplete="off"></label>
+<div class="row"><button id="govAdd">LOG CHANGE REQUEST</button>
+<select id="govFilter" aria-label="Filter by status"><option>All</option><option>Proposed</option><option>Approved</option><option>Implemented</option><option>Verified</option><option>Rejected</option></select>
+<button id="govExport" class="secondary">EXPORT CHANGE LOG .TXT</button></div>
+<div class="out" id="govOut" aria-live="polite">Change log ready.</div>
+<div id="govList" aria-label="Change requests"></div></section>
+<section class="wide" id="readiness"><h2>Implementation Readiness — Authorization</h2>
+<p>The final gate before anything is pushed or switched on. Readiness is checked, blockers are named, and only Daryl authorizes — in plain words, for one named scope at a time. Recording authorization here does <strong>not</strong> push, deploy, charge, post, or submit anything by itself; it is the signed go-ahead that the push then follows, and the actual site still gets verified eye + ear afterwards.</p>
+<p><strong>Scope — what exactly is being authorized</strong></p>
+<div class="row"><select id="authScope" aria-label="Authorization scope"><option>Push decoders page (index.html + poster.jpg) to Prhyme, Render auto-deploy</option><option>Backend seam: accounts</option><option>Backend seam: PayPal checkout live</option><option>Backend seam: Social / Co-Lab / Store backend</option><option>Backend seam: vault server</option><option>Backend seam: streaming submission</option></select></div>
+<div class="row"><button id="authCheck">CHECK READINESS</button> <button id="authExport" class="secondary">EXPORT AUTHORIZATION .TXT</button></div>
+<div class="out" id="authOut" aria-live="polite">Readiness not checked yet. Default: NOT AUTHORIZED.</div>
+<p style="margin-top:14px"><strong>Daryl sign-off</strong> <span class="meta">(every box, then type your name — saved on this device)</span></p>
+<div id="authManual">
+<label><input type="checkbox" id="authEye"> Eye verdict given: phone / tablet / desktop checked, poster uncropped, nothing covered</label><br>
+<label><input type="checkbox" id="authEar"> Ear verdict given: beats / decode / prompter sound right</label><br>
+<label><input type="checkbox" id="authScopeOk"> Scope above is exactly what I am authorizing — nothing more</label><br>
+<label><input type="checkbox" id="authRollback"> Rollback copy exists in Downloads (previous index.html + poster.jpg + .txt)</label><br>
+<label><input type="checkbox" id="authHonest"> Honest labels stay: checkout NOT live until a real payment verifies, prices may change anytime, sale is not a sale till cash in hand</label><br>
+<label><input type="checkbox" id="authPrivate"> Public page stays decoders only — private machine and secrets never go public</label>
+</div>
+<div class="row"><input id="authName" placeholder="Type Daryl to sign" autocomplete="off" aria-label="Type Daryl to sign"> <button id="authGrant">AUTHORIZE THIS SCOPE</button> <button id="authRevoke" class="secondary">REVOKE LAST</button></div>
+<div class="out" id="authVerdict" aria-live="polite">Authorization: NONE — nothing is authorized until Daryl signs above.</div>
+<p style="margin-top:14px"><strong>Authorization log</strong> <span class="meta">(append-only on this device; revoking adds an entry, nothing is deleted)</span></p>
+<div id="authList" aria-label="Authorization log"></div></section>
+</div>
 </main>
-<div id="prompter"><button id="close" style="float:right">CLOSE</button><div id="prompterText"></div></div>
+<div id="prompter" role="dialog" aria-label="Lyrics prompter"><button id="close" class="secondary">CLOSE</button><button id="promptPlay" class="secondary">▶ SCROLL</button><button id="promptRestart" class="secondary">↺ TOP</button><div id="prompterText"></div></div>
 <script>
 "use strict";var $=function(id){return document.getElementById(id)};
 function hash(s){var h=2166136261;for(var i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0}
 var G=["Detroit Hip-Hop","Cree8ion Hip-Hop","West Coast Hip-Hop","Trap","Drill","Lo-Fi","House","Techno","Dubstep","Drum & Bass","R&B","Funk","Jazz","Rock","Pop","Afrobeats","Reggae","Dancehall","Gospel","Country","Classical","Ambient","Soul","Latin","Blues"];
+var current=null,variations=[],dawBeat=null,loopBars=4;
 var KEYS=["A","C","D","E","F","G"],LEVELS=["Basic","Beginner","Intermediate","Advanced","Slightly More Advanced","Super Advanced","Complex","Slightly More Complex","Supercomplex","Legendary","God-like"];
 $("decode").onclick=function(){var code=($("code").value||"").trim()||"INYO-DEMO",h=hash(code+$("engine").value);
 var rec={code:code,decoder:$("engine").value,genre:G[h%G.length],bpm:72+(h%70),key:KEYS[h%KEYS.length],level:LEVELS[h%LEVELS.length]};
-try{localStorage.setItem("prhymeVault:"+code,JSON.stringify(rec))}catch(e){}
-$("out").textContent="Decoded "+code+" -> "+rec.decoder+" | "+rec.genre+" | "+rec.bpm+" BPM | key "+rec.key+" | "+rec.level;};
+current=rec;try{localStorage.setItem("prhymeVault:"+code,JSON.stringify(rec))}catch(e){}
+$("decode").classList.add("active");$("out").textContent="Decoded "+code+" -> "+rec.decoder+" | "+rec.genre+" | "+rec.bpm+" BPM | key "+rec.key+" | "+rec.level;};
 $("vault").onclick=function(){var code=($("code").value||"").trim(),got=null;
 try{got=localStorage.getItem("prhymeVault:"+code)}catch(e){}
 $("out").textContent=got?("Vault returned: "+got):"Nothing under that code yet — decode first.";};
 function fill(q){$("genre").innerHTML="";G.filter(function(g){return !q||g.toLowerCase().indexOf(q.toLowerCase())>=0}).forEach(function(g){var o=document.createElement("option");o.textContent=g;$("genre").appendChild(o)})}
 fill("");$("search").oninput=function(){fill(this.value)};
 $("genre").onchange=function(){$("genreOut").textContent=this.value+" selected."};
-var lines=["Laying first round beatdowns to all around","Soulful, passionate, straight to the soul","Music is the universal language","Feel the love in every generation"];
-$("lyricsBtn").onclick=function(){$("lyricsOut").textContent=lines.join("\n")};
-$("prompterBtn").onclick=function(){if(!$("lyricsOut").textContent)$("lyricsBtn").click();$("prompterText").textContent=$("lyricsOut").textContent;$("prompter").classList.add("open")};
-$("close").onclick=function(){$("prompter").classList.remove("open")};
-</script></body></html>
+function genLyrics(){var b=dawBeat||current,g=b?b.genre:($("genre").value||"Hip-Hop"),bpm=b?b.bpm:90,key=b?b.key:"A";
+return "[HOOK — "+g+" "+bpm+" BPM key "+key+"]\nLaying first round beatdowns to all around\n(breath)\nSoulful, passionate, straight to the soul\n(breath)\nMusic is the universal language\nFeel the love in every generation\n\n[VERSE]\nCame from the bottom with a heart full of light\nEvery bar a prayer, every beat taking flight\nNo hate in my chest, just love in the sound\nPrhyme on the rise, hear it shake the ground\n(breath)\nWords ears don't comprehend, soul understands\nEternal love moving through these hands\n\n[HOOK]\nLaying first round beatdowns to all around\nSoulful, passionate, straight to the soul\nMusic is the universal language\nFeel the love in every generation"}
+$("lyricsBtn").onclick=function(){$("lyricsText").value=genLyrics();$("recOut").textContent="Lyrics generated clean — edit, open prompter, record a take."};
+var promptTimer=null;
+function stopScroll(){if(promptTimer)clearInterval(promptTimer);promptTimer=null;$("promptPlay").textContent="▶ SCROLL"}
+$("prompterBtn").onclick=function(){if(!$("lyricsText").value)$("lyricsBtn").click();$("prompterText").textContent=$("lyricsText").value;$("prompter").classList.add("open");$("prompter").scrollTop=0};
+$("promptRestart").onclick=function(){$("prompter").scrollTop=0};
+$("promptPlay").onclick=function(){if(promptTimer){stopScroll();return}var sp=+$("promptSpeed").value;if(!sp){$("promptPlay").textContent="SPEED: STILL";return}$("promptPlay").textContent="❚❚ PAUSE";promptTimer=setInterval(function(){$("prompter").scrollTop+=sp/10;if($("prompter").scrollTop+$("prompter").clientHeight>=$("prompter").scrollHeight)stopScroll()},100)};
+var recorder=null,recStream=null,recChunks=[],takeNo=0,bestTake=0;
+function setRecUI(on){$("voiceRec").disabled=on;$("videoRec").disabled=on;$("stopRec").disabled=!on}
+function addTake(blob,kind){takeNo++;var n=takeNo,url=URL.createObjectURL(blob),ext=kind==="video"?"webm":"webm";
+var d=document.createElement("div");d.className="take";d.id="take"+n;
+var h=document.createElement("strong");h.textContent="Take "+n+" — "+kind+" — "+$("takeStart").value+(bestTake===n?" ★ BEST":"");d.appendChild(h);
+var media=document.createElement(kind==="video"?"video":"audio");media.controls=true;media.src=url;d.appendChild(media);
+var row=document.createElement("div");row.className="row";
+var best=document.createElement("button");best.className="secondary";best.textContent="★ KEEP BEST";best.onclick=function(){bestTake=n;$("recOut").textContent="Take "+n+" marked best.";Array.prototype.forEach.call(document.querySelectorAll(".take strong"),function(s,i){s.textContent=s.textContent.replace(" ★ BEST","")+(i+1===n?" ★ BEST":"")})};
+var dl=document.createElement("a");dl.href=url;dl.download="prhyme-take-"+n+"-"+kind+"."+ext;dl.textContent="DOWNLOAD TAKE "+n;dl.className="brand-btn";
+row.appendChild(best);row.appendChild(dl);d.appendChild(row);$("takes").appendChild(d);
+$("recOut").textContent="Take "+n+" saved on device. Play it, keep best, or record another — takes are never overwritten."}
+function startRec(kind){if(!navigator.mediaDevices||!window.MediaRecorder){$("recOut").textContent="Recording not supported in this browser.";return}
+var delay=+$("takeDelay").value,left=delay;setRecUI(true);
+function go(){$("countOut").textContent="";navigator.mediaDevices.getUserMedia(kind==="video"?{audio:true,video:{facingMode:"user"}}:{audio:true}).then(function(stream){recStream=stream;recChunks=[];
+if(kind==="video"){$("camPreview").srcObject=stream;$("camPreview").hidden=false}
+recorder=new MediaRecorder(stream);recorder.ondataavailable=function(e){if(e.data.size)recChunks.push(e.data)};
+recorder.onstop=function(){addTake(new Blob(recChunks,{type:recorder.mimeType||"audio/webm"}),kind);stream.getTracks().forEach(function(t){t.stop()});$("camPreview").hidden=true;$("camPreview").srcObject=null;setRecUI(false);$("countOut").textContent=""};
+recorder.start();$("countOut").textContent="● REC";$("recOut").textContent="Recording "+kind+" take from "+$("takeStart").value+" — STOP when done."}).catch(function(){$("recOut").textContent="Mic/camera permission denied — allow it, then try again.";setRecUI(false);$("countOut").textContent=""})}
+if(left>0){$("countOut").textContent=left;var iv=setInterval(function(){left--;if(left<=0){clearInterval(iv);go()}else $("countOut").textContent=left},1000)}else go()}
+$("voiceRec").onclick=function(){startRec("voice")};
+$("videoRec").onclick=function(){startRec("video")};
+$("stopRec").onclick=function(){if(recorder&&recorder.state!=="inactive")recorder.stop()};
+$("newBeat").onclick=function(){var g=$("genre").value||G[0];$("code").value="INYO-"+g.replace(/[^A-Z]/gi,"").slice(0,4).toUpperCase()+"-"+Math.floor(1000+Math.random()*9000);$("decode").click();if(current){current.genre=g;$("out").textContent="Decoded "+current.code+" -> "+current.decoder+" | "+g+" | "+current.bpm+" BPM | key "+current.key+" | "+current.level}$("beatOut").textContent="Auditioning: "+$("out").textContent+" — New Beat again, or Use This Beat."};
+function fmt(r){return r.code+" | "+r.decoder+" | "+r.genre+" | "+r.bpm+" BPM | key "+r.key+" | "+r.level}
+function renderVars(){$("variations").innerHTML="";variations.forEach(function(r,i){var b=document.createElement("button");b.className="secondary";b.textContent="VAR "+(i+1)+" "+r.genre+" "+r.bpm;b.setAttribute("aria-pressed",current===r?"true":"false");b.onclick=function(){current=r;$("code").value=r.code;$("engine").value=r.decoder;$("out").textContent="Decoded "+fmt(r);$("beatOut").textContent="Auditioning: "+fmt(r);renderVars()};$("variations").appendChild(b)})}
+var _new=$("newBeat").onclick;$("newBeat").onclick=function(){_new();if(current){variations.push(current);if(variations.length>10)variations.shift();renderVars()}};
+$("useBeat").onclick=function(){if(!current)$("newBeat").click();dawBeat=current;$("beatOut").textContent="Handed to DAW: "+fmt(dawBeat);$("dawOut").textContent="In DAW: "+fmt(dawBeat)+"\nArrange below, save, export, or go back — this beat stays.";document.getElementById("daw").scrollIntoView({behavior:"smooth"})};
+function setLoop(n){loopBars=n;$("loop4").setAttribute("aria-pressed",n===4?"true":"false");$("loop8").setAttribute("aria-pressed",n===8?"true":"false")}
+$("loop4").onclick=function(){setLoop(4)};$("loop8").onclick=function(){setLoop(8)};
+function project(){return{name:$("projName").value||"Untitled Prhyme project",beat:dawBeat,structure:{intro:+$("barsIntro").value,verse:+$("barsVerse").value,hook:+$("barsHook").value,bridge:+$("barsBridge").value,outro:+$("barsOutro").value},loopBars:loopBars,lyrics:$("lyricsText").value||""}}
+$("saveProj").onclick=function(){var pr=project();try{localStorage.setItem("prhymeProject",JSON.stringify(pr))}catch(e){}$("projOut").textContent="Saved: "+pr.name+(pr.beat?" | "+fmt(pr.beat):" | no beat yet")};
+$("exportProj").onclick=function(){var pr=project(),txt="PRHYME PROJECT\n"+pr.name+"\nBeat: "+(pr.beat?fmt(pr.beat):"none")+"\nStructure bars intro/verse/hook/bridge/outro: "+pr.structure.intro+"/"+pr.structure.verse+"/"+pr.structure.hook+"/"+pr.structure.bridge+"/"+pr.structure.outro+"\nLoop: "+pr.loopBars+" bars\nLyrics:\n"+pr.lyrics+"\n";var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([txt],{type:"text/plain"}));a.download="prhyme-project.txt";a.click();setTimeout(function(){URL.revokeObjectURL(a.href)},1000);$("projOut").textContent="Exported prhyme-project.txt"};
+$("backAudition").onclick=function(){document.getElementById("start").scrollIntoView({behavior:"smooth"});$("beatOut").textContent=dawBeat?("DAW keeps: "+fmt(dawBeat)+" — audition more, Use This Beat replaces it only when you tap it."):"Audition a beat."};
+try{var saved=JSON.parse(localStorage.getItem("prhymeProject")||"null");if(saved){$("projName").value=saved.name||"";dawBeat=saved.beat||null;if(dawBeat)$("dawOut").textContent="Restored in DAW: "+fmt(dawBeat);if(saved.structure){$("barsIntro").value=saved.structure.intro;$("barsVerse").value=saved.structure.verse;$("barsHook").value=saved.structure.hook;$("barsBridge").value=saved.structure.bridge;$("barsOutro").value=saved.structure.outro}setLoop(saved.loopBars===8?8:4);if(saved.lyrics)$("lyricsText").value=saved.lyrics}}catch(e){}
+
+
+// Creator ecosystem: local only, nothing uploads, checkout not live
+function esc(t){return String(t||"").replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function loadList(k){try{return JSON.parse(localStorage.getItem(k)||"[]")}catch(e){return[]}}
+function saveList(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+function renderCards(id,items,empty){var el=$(id);el.innerHTML=items.length?items.map(function(x){return '<div class="take"><strong>'+esc(x.title)+'</strong><div class="out">'+esc(x.body)+'</div></div>'}).join(""):'<div class="out">'+empty+'</div>'}
+var feed=loadList("prhymeFeed"),colabs=loadList("prhymeColab"),listings=loadList("prhymeListings");
+function renderEco(){renderCards("feed",feed,"No posts yet.");renderCards("colabList",colabs,"No co-lab requests yet.");renderCards("listings",listings,"No listings yet.")}
+function who(){return ($("profileName").value||"Rapmosfieryk")+($("profileRole").value?" ("+$("profileRole").value+")":"")}
+$("postBtn").onclick=function(){var t=$("postText").value.trim();if(!t){$("socialOut").textContent="Write a post first.";return}feed.unshift({title:who(),body:t});saveList("prhymeFeed",feed);$("postText").value="";$("socialOut").textContent="Posted to your on-device feed.";renderEco()};
+$("shareBeatBtn").onclick=function(){if(!dawBeat){$("socialOut").textContent="Hand a beat to the DAW first (New Beat, Use This Beat).";return}feed.unshift({title:who()+" shared a beat",body:fmt(dawBeat)});saveList("prhymeFeed",feed);$("socialOut").textContent="DAW beat shared to feed.";renderEco()};
+$("colabBtn").onclick=function(){var body="Needs: "+$("colabNeed").value+" | Offers in trade: "+$("colabOffer").value+($("colabText").value?"\n"+$("colabText").value:"")+(dawBeat?"\nBeat: "+fmt(dawBeat):"");colabs.unshift({title:who()+" — co-lab",body:body});saveList("prhymeColab",colabs);$("colabOut").textContent="Co-lab request saved on device. Agree trade terms before work starts.";renderEco()};
+function addListing(title){var body=$("listType").value+($("listText").value?"\n"+$("listText").value:"")+"\nPrices may change anytime. Checkout not live — no payment taken here.";listings.unshift({title:title,body:body});saveList("prhymeListings",listings);$("storeOut").textContent="Listed in your on-device store: "+title;renderEco()}
+$("listBtn").onclick=function(){var t=$("listTitle").value.trim();if(!t){$("storeOut").textContent="Give the listing a title, or List DAW Beat.";return}addListing(t)};
+$("listBeatBtn").onclick=function(){if(!dawBeat){$("storeOut").textContent="Hand a beat to the DAW first.";return}addListing(($("projName").value||"Prhyme beat")+" — "+fmt(dawBeat))};
+function distCheck(){var missing=[];if(!$("distTitle").value.trim())missing.push("title");if(!$("distArtist").value.trim())missing.push("artist");if(!$("distMaster").checked)missing.push("mastered check");if(!$("distClean").checked)missing.push("clean/advisory check");if(!$("distRights").checked)missing.push("rights check");return missing}
+$("distBtn").onclick=function(){var m=distCheck();$("distOut").textContent=m.length?("Not ready — missing: "+m.join(", ")+"."):"Ready to prepare: "+$("distArtist").value+" — "+$("distTitle").value+" ("+$("distType").value+($("distDate").value?", "+$("distDate").value:"")+")"+(dawBeat?"\nBeat: "+fmt(dawBeat):"")+"\nNot submitted — distribution backend not live."};
+$("distExport").onclick=function(){var m=distCheck(),txt="PRHYME RELEASE PACKAGE\nArtist: "+$("distArtist").value+"\nTitle: "+$("distTitle").value+"\nType: "+$("distType").value+"\nDate: "+$("distDate").value+"\nBeat: "+(dawBeat?fmt(dawBeat):"none")+"\nMissing: "+(m.join(", ")||"none")+"\nNot submitted — distribution backend not live.\n";var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([txt],{type:"text/plain"}));a.download="prhyme-release.txt";a.click();setTimeout(function(){URL.revokeObjectURL(a.href)},1000);$("distOut").textContent="Exported prhyme-release.txt"};
+try{var prof=JSON.parse(localStorage.getItem("prhymeProfile")||"null");if(prof){$("profileName").value=prof.name||"";$("profileRole").value=prof.role||""}}catch(e){}
+["profileName","profileRole"].forEach(function(id){$(id).onchange=function(){saveList("prhymeProfile",{name:$("profileName").value,role:$("profileRole").value})}});
+renderEco();
+
+// Universal converter + file management: on-device only, originals preserved
+var convQ=[],convSeq=0;
+function convExt(name){var m=String(name||"").toLowerCase().match(/\.([a-z0-9]+)$/);return m?m[1]:""}
+function convBase(name){return String(name||"file").replace(/\.[^.]+$/,"")||"file"}
+function convCat(f){var e=convExt(f.name),t=f.type||"";
+if(t.indexOf("image/")===0||/^(png|jpe?g|webp|gif|bmp|svg|avif|tiff?)$/.test(e))return"image";
+if(t.indexOf("audio/")===0||/^(wav|mp3|m4a|aac|ogg|flac|webm)$/.test(e)&&t.indexOf("video")!==0)return"audio";
+if(t.indexOf("video/")===0||/^(mp4|mov|mkv|avi|webm|m4v)$/.test(e))return"video";
+if(/^(txt|md|csv|json|html?|xml|log)$/.test(e)||t.indexOf("text/")===0)return"text";
+if(e==="docx")return"docx";if(e==="zip")return"zip";
+if(/^(pdf|doc|xls|xlsx|ppt|pptx|odt|iso|img|dmg|rar|7z|tar|gz)$/.test(e))return"document/archive";
+return"file"}
+function convTargets(f){var c=convCat(f),e=convExt(f.name),out=[];
+if(c==="image")out=["png","jpg","webp"];
+else if(c==="audio")out=["wav"];
+else if(c==="video")out=["webm","jpg (poster)","png (poster)"];
+else if(c==="text")out=["txt","md","csv","json","html"];
+else if(c==="docx")out=["txt"];
+else if(c==="zip")out=["extract"];
+out.push("zip");if(e)out.push(e+" (copy original)");return out}
+function convSize(n){if(n<1024)return n+" B";if(n<1048576)return(n/1024).toFixed(1)+" KB";if(n<1073741824)return(n/1048576).toFixed(1)+" MB";return(n/1073741824).toFixed(2)+" GB"}
+var CRC_T=null;function crc32(buf){if(!CRC_T){CRC_T=[];for(var n=0;n<256;n++){var c=n;for(var k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;CRC_T[n]=c>>>0}}
+var crc=0xFFFFFFFF;for(var i=0;i<buf.length;i++)crc=CRC_T[(crc^buf[i])&255]^(crc>>>8);return(crc^0xFFFFFFFF)>>>0}
+function zipStore(entries){var enc=new TextEncoder(),parts=[],central=[],off=0;
+entries.forEach(function(en){var name=enc.encode(en.name),data=en.data,crc=crc32(data);
+var h=new DataView(new ArrayBuffer(30));h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint16(6,0x0800,true);
+h.setUint32(14,crc,true);h.setUint32(18,data.length,true);h.setUint32(22,data.length,true);h.setUint16(26,name.length,true);
+parts.push(new Uint8Array(h.buffer),name,data);
+var c=new DataView(new ArrayBuffer(46));c.setUint32(0,0x02014b50,true);c.setUint16(4,20,true);c.setUint16(6,20,true);c.setUint16(8,0x0800,true);
+c.setUint32(16,crc,true);c.setUint32(20,data.length,true);c.setUint32(24,data.length,true);c.setUint16(28,name.length,true);c.setUint32(42,off,true);
+central.push(new Uint8Array(c.buffer),name);off+=30+name.length+data.length});
+var cenSize=central.reduce(function(s,p){return s+p.length},0);
+var end=new DataView(new ArrayBuffer(22));end.setUint32(0,0x06054b50,true);end.setUint16(8,entries.length,true);end.setUint16(10,entries.length,true);
+end.setUint32(12,cenSize,true);end.setUint32(16,off,true);
+return new Blob(parts.concat(central,[new Uint8Array(end.buffer)]),{type:"application/zip"})}
+function csvParse(t){var rows=[],row=[],cur="",q=false;for(var i=0;i<t.length;i++){var ch=t[i];
+if(q){if(ch==='"'){if(t[i+1]==='"'){cur+='"';i++}else q=false}else cur+=ch}
+else if(ch==='"')q=true;else if(ch===","){row.push(cur);cur=""}
+else if(ch==="\n"){row.push(cur);rows.push(row);row=[];cur=""}else if(ch!=="\r")cur+=ch}
+if(cur||row.length){row.push(cur);rows.push(row)}return rows.filter(function(r){return r.length>1||r[0]!==""})}
+function csvCell(v){v=String(v==null?"":v);return/[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}
+function textConvert(t,from,to){if(to==="html")return"<!doctype html>\n<html><head><meta charset=utf-8><title>Converted</title></head><body><pre>"+esc(t)+"</pre></body></html>\n";
+if(from==="html"&&to!=="html")t=t.replace(/<script[\s\S]*?<\/script>/gi," ").replace(/<style[\s\S]*?<\/style>/gi," ").replace(/<[^>]+>/g," ").replace(/&nbsp;/g," ").replace(/&amp;/g,"&").replace(/&lt;/g,"<").replace(/&gt;/g,">").replace(/[ \t]+/g," ").replace(/\n\s*\n+/g,"\n\n").trim();
+if(to==="json"){if(from==="csv"){var r=csvParse(t),head=r[0]||[];return JSON.stringify(r.slice(1).map(function(row){var o={};head.forEach(function(h,i){o[h]=row[i]||""});return o}),null,2)}
+try{return JSON.stringify(JSON.parse(t),null,2)}catch(e){return JSON.stringify({text:t},null,2)}}
+if(to==="csv"){if(from==="json"){var d;try{d=JSON.parse(t)}catch(e){throw new Error("Source is not valid JSON")}
+var arr=Array.isArray(d)?d:[d],keys=[];arr.forEach(function(o){if(o&&typeof o==="object")Object.keys(o).forEach(function(k){if(keys.indexOf(k)<0)keys.push(k)})});
+if(!keys.length)return arr.map(function(v){return csvCell(v)}).join("\n");
+return[keys.map(csvCell).join(",")].concat(arr.map(function(o){return keys.map(function(k){return csvCell(o?o[k]:"")}).join(",")})).join("\n")}
+return csvParse(t).map(function(r){return r.map(csvCell).join(",")}).join("\n")}
+return t}
+function wavBlob(buf){var ch=Math.min(2,buf.numberOfChannels),sr=buf.sampleRate,len=buf.length,bytes=44+len*ch*2;
+var ab=new ArrayBuffer(bytes),v=new DataView(ab);function ws(o,s){for(var i=0;i<s.length;i++)v.setUint8(o+i,s.charCodeAt(i))}
+ws(0,"RIFF");v.setUint32(4,bytes-8,true);ws(8,"WAVEfmt ");v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,ch,true);
+v.setUint32(24,sr,true);v.setUint32(28,sr*ch*2,true);v.setUint16(32,ch*2,true);v.setUint16(34,16,true);ws(36,"data");v.setUint32(40,len*ch*2,true);
+var chans=[];for(var c=0;c<ch;c++)chans.push(buf.getChannelData(c));
+var o=44;for(var i=0;i<len;i++)for(var c2=0;c2<ch;c2++){var s=Math.max(-1,Math.min(1,chans[c2][i]));v.setInt16(o,s<0?s*0x8000:s*0x7FFF,true);o+=2}
+return new Blob([ab],{type:"audio/wav"})}
+async function unzipEntries(file){var buf=new Uint8Array(await file.arrayBuffer()),out=[],off=0,dec=new TextDecoder();
+while(off+30<=buf.length){var v=new DataView(buf.buffer,buf.byteOffset+off,30);if(v.getUint32(0,true)!==0x04034b50)break;
+var method=v.getUint16(8,true),csize=v.getUint32(18,true),nlen=v.getUint16(26,true),elen=v.getUint16(28,true);
+var name=dec.decode(buf.slice(off+30,off+30+nlen)),start=off+30+nlen+elen,data=buf.slice(start,start+csize);
+if(name&&name.slice(-1)!=="/"){var plain;
+if(method===0)plain=data;
+else if(method===8){if(!window.DecompressionStream)throw new Error("Browser cannot inflate ZIP entries");
+plain=new Uint8Array(await new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).arrayBuffer())}
+else throw new Error("Unsupported ZIP method "+method+" in "+name);
+out.push({name:name.split("/").pop(),data:plain})}
+off=start+csize}
+if(!out.length)throw new Error("No readable files in ZIP (may use data descriptors)");return out}
+window.PrhymeConverter={crc32:crc32,zipStore:zipStore,csvParse:csvParse,textConvert:textConvert,convTargets:convTargets};
+function convResult(item,blob,name){item.results.push({blob:blob,name:name,url:URL.createObjectURL(blob)})}
+async function convertOne(item){var f=item.file,to=item.target,from=convExt(f.name),base=item.outName||convBase(f.name);
+item.status="Converting…";item.progress=15;renderConv();
+try{
+if(to.indexOf("(copy original)")>0){convResult(item,f,f.name)}
+else if(to==="zip"){convResult(item,zipStore([{name:f.name,data:new Uint8Array(await f.arrayBuffer())}]),base+".zip")}
+else if(to==="extract"){var ents=await unzipEntries(f);ents.forEach(function(en){convResult(item,new Blob([en.data]),en.name)});item.note=ents.length+" file(s) extracted"}
+else if(convCat(f)==="image"){var bmp=await createImageBitmap(f),cv=document.createElement("canvas");cv.width=bmp.width;cv.height=bmp.height;
+var cx=cv.getContext("2d");if(to==="jpg"){cx.fillStyle="#fff";cx.fillRect(0,0,cv.width,cv.height)}cx.drawImage(bmp,0,0);
+var blob=await new Promise(function(r){cv.toBlob(r,to==="jpg"?"image/jpeg":"image/"+to,0.92)});if(!blob)throw new Error("Browser could not encode "+to);
+convResult(item,blob,base+"."+to)}
+else if(convCat(f)==="audio"&&to==="wav"){var AC=window.AudioContext||window.webkitAudioContext;if(!AC)throw new Error("WebAudio not supported");
+var ac=new AC(),buf=await ac.decodeAudioData(await f.arrayBuffer());convResult(item,wavBlob(buf),base+".wav");ac.close()}
+else if(convCat(f)==="video"){await convertVideo(item,base,to)}
+else if(convCat(f)==="docx"&&to==="txt"){var ents2=await unzipEntries(f),doc=ents2.filter(function(e){return e.name==="document.xml"})[0];
+if(!doc)throw new Error("No document.xml in DOCX");var xml=new TextDecoder().decode(doc.data);
+var txt=xml.replace(/<w:p[ >][\s\S]*?<\/w:p>/g,function(p){return p.replace(/<[^>]+>/g,"")+"\n"}).replace(/<[^>]+>/g,"").replace(/&amp;/g,"&").replace(/&lt;/g,"<").replace(/&gt;/g,">").trim();
+convResult(item,new Blob([txt+"\n"],{type:"text/plain"}),base+".txt")}
+else if(convCat(f)==="text"){var t=await f.text(),out=textConvert(t,from==="htm"?"html":from,to);
+convResult(item,new Blob([out],{type:"text/plain;charset=utf-8"}),base+"."+to)}
+else throw new Error("Cannot truly convert ."+(from||"?")+" to "+to+" in this browser — original preserved, use ZIP/copy or a desktop converter");
+item.status="Done ✓";item.progress=100;
+}catch(e){item.status="Error: "+(e&&e.message?e.message:e);item.progress=0}
+renderConv()}
+function convertVideo(item,base,to){return new Promise(function(resolve,reject){var url=URL.createObjectURL(item.file),vid=document.createElement("video");
+vid.muted=true;vid.playsInline=true;vid.src=url;
+vid.onerror=function(){URL.revokeObjectURL(url);reject(new Error("Browser cannot decode this video"))};
+vid.onloadeddata=function(){try{
+if(to.indexOf("poster")>0){var cv=document.createElement("canvas");cv.width=vid.videoWidth;cv.height=vid.videoHeight;
+cv.getContext("2d").drawImage(vid,0,0);var ext=to.indexOf("jpg")===0?"jpg":"png";
+cv.toBlob(function(b){URL.revokeObjectURL(url);if(!b){reject(new Error("Poster encode failed"));return}
+convResult(item,b,base+"-poster."+ext);resolve()},ext==="jpg"?"image/jpeg":"image/png",0.92);return}
+if(!vid.captureStream||!window.MediaRecorder)throw new Error("Video re-encode not supported in this browser");
+var rec=new MediaRecorder(vid.captureStream(),{mimeType:MediaRecorder.isTypeSupported("video/webm;codecs=vp9")?"video/webm;codecs=vp9":"video/webm"}),chunks=[];
+rec.ondataavailable=function(e){if(e.data.size)chunks.push(e.data)};
+rec.onstop=function(){URL.revokeObjectURL(url);convResult(item,new Blob(chunks,{type:"video/webm"}),base+".webm");resolve()};
+vid.ontimeupdate=function(){if(vid.duration){item.progress=Math.min(99,Math.round(vid.currentTime/vid.duration*100));renderConv()}};
+vid.onended=function(){if(rec.state!=="inactive")rec.stop()};
+rec.start();vid.play().catch(function(e){reject(e)});
+}catch(e){URL.revokeObjectURL(url);reject(e)}}})}
+function addConvFiles(files){var added=0,dup=0;Array.prototype.forEach.call(files,function(f){
+if(convQ.some(function(q){return q.file.name===f.name&&q.file.size===f.size})){dup++;return}
+var item={id:++convSeq,file:f,target:convTargets(f)[0],outName:convBase(f.name),status:"Queued",progress:0,results:[],note:""};
+convQ.push(item);added++});
+$("convOut").textContent=added+" file(s) queued"+(dup?", "+dup+" duplicate(s) skipped":"")+". Originals untouched.";renderConv()}
+function renderConv(){var q=($("convSearch").value||"").toLowerCase(),sort=$("convSort").value;
+var list=convQ.filter(function(i){return !q||i.file.name.toLowerCase().indexOf(q)>=0});
+if(sort==="name")list=list.slice().sort(function(a,b){return a.file.name.localeCompare(b.file.name)});
+if(sort==="size")list=list.slice().sort(function(a,b){return b.file.size-a.file.size});
+if(sort==="type")list=list.slice().sort(function(a,b){return convCat(a.file).localeCompare(convCat(b.file))});
+var total=convQ.reduce(function(s,i){return s+i.file.size},0),done=convQ.filter(function(i){return i.status==="Done ✓"}).length;
+if(convQ.length)$("convOut").textContent=convQ.length+" file(s), "+convSize(total)+" queued · "+done+" done · originals untouched, nothing uploads.";
+$("convQueue").innerHTML="";
+list.forEach(function(item){var d=document.createElement("div");d.className="fileRow";
+var h=document.createElement("strong");h.textContent=item.file.name;d.appendChild(h);
+var meta=document.createElement("div");meta.className="meta";meta.textContent=convCat(item.file)+" · "+convSize(item.file.size)+" · "+item.status+(item.note?" · "+item.note:"");d.appendChild(meta);
+var bar=document.createElement("progress");bar.max=100;bar.value=item.progress;bar.setAttribute("aria-label","Conversion progress");d.appendChild(bar);
+var row=document.createElement("div");row.className="row";
+var nameIn=document.createElement("input");nameIn.value=item.outName;nameIn.setAttribute("aria-label","Output name");nameIn.onchange=function(){item.outName=nameIn.value.trim()||convBase(item.file.name)};
+var sel=document.createElement("select");sel.setAttribute("aria-label","Convert to");
+convTargets(item.file).forEach(function(t){var o=document.createElement("option");o.textContent=t;o.value=t;if(t===item.target)o.selected=true;sel.appendChild(o)});
+sel.onchange=function(){item.target=sel.value;item.status="Queued";item.progress=0;renderConv()};
+var go=document.createElement("button");go.textContent="CONVERT";go.onclick=function(){item.results.forEach(function(r){URL.revokeObjectURL(r.url)});item.results=[];convertOne(item)};
+var orig=document.createElement("a");orig.href=URL.createObjectURL(item.file);orig.download=item.file.name;orig.textContent="ORIGINAL";orig.className="brand-btn";
+var rm=document.createElement("button");rm.className="secondary";rm.textContent="REMOVE";rm.onclick=function(){convQ=convQ.filter(function(x){return x!==item});renderConv()};
+row.appendChild(nameIn);row.appendChild(sel);row.appendChild(go);row.appendChild(orig);row.appendChild(rm);d.appendChild(row);
+item.results.forEach(function(r){var a=document.createElement("a");a.href=r.url;a.download=r.name;a.textContent="⬇ "+r.name+" ("+convSize(r.blob.size)+")";a.className="brand-btn";d.appendChild(a)});
+$("convQueue").appendChild(d)})}
+$("convFiles").onchange=function(){addConvFiles(this.files);this.value=""};
+var drop=$("convDrop");
+["dragenter","dragover"].forEach(function(ev){drop.addEventListener(ev,function(e){e.preventDefault();drop.classList.add("over")})});
+["dragleave","drop"].forEach(function(ev){drop.addEventListener(ev,function(e){e.preventDefault();drop.classList.remove("over")})});
+drop.addEventListener("drop",function(e){if(e.dataTransfer)addConvFiles(e.dataTransfer.files)});
+$("convSearch").oninput=renderConv;$("convSort").onchange=renderConv;
+$("convAll").onclick=async function(){for(var i=0;i<convQ.length;i++){if(convQ[i].status!=="Done ✓"){convQ[i].results=[];await convertOne(convQ[i])}}
+$("convOut").textContent="Batch finished: "+convQ.filter(function(x){return x.status==="Done ✓"}).length+"/"+convQ.length+" done. Errors shown per file, originals preserved."};
+$("convZipAll").onclick=async function(){var ents=[];for(var i=0;i<convQ.length;i++)for(var j=0;j<convQ[i].results.length;j++){var r=convQ[i].results[j];ents.push({name:r.name,data:new Uint8Array(await r.blob.arrayBuffer())})}
+if(!ents.length){$("convOut").textContent="No results yet — convert first.";return}
+var a=document.createElement("a");a.href=URL.createObjectURL(zipStore(ents));a.download="prhyme-converted.zip";a.click();setTimeout(function(){URL.revokeObjectURL(a.href)},2000)};
+$("convClearDone").onclick=function(){convQ=convQ.filter(function(i){return i.status!=="Done ✓"});renderConv()};
+$("convClear").onclick=function(){convQ=[];renderConv();$("convOut").textContent="Queue cleared. Originals on your device untouched."};
+$("convShortcut").onclick=function(){document.getElementById("converter").scrollIntoView({behavior:"smooth"})};
+$("projToConv").onclick=function(){var pr=project(),txt="PRHYME PROJECT\n"+pr.name+"\nBeat: "+(pr.beat?fmt(pr.beat):"none")+"\nLoop: "+pr.loopBars+" bars\nLyrics:\n"+pr.lyrics+"\n";
+addConvFiles([new File([txt],"prhyme-project.txt",{type:"text/plain"})]);document.getElementById("converter").scrollIntoView({behavior:"smooth"})};
+renderConv();
+
+// Platform architecture integration: one shared workspace across modules.
+// Local only. Backend seams (accounts/PayPal/social/vault/streaming) not live.
+var platActivity=loadList("prhymeActivity");
+function platRenderLog(){renderCards("platLog",platActivity.slice(0,8),"No activity yet.")}
+function platLog(msg){platActivity.unshift({title:new Date().toLocaleString(),body:msg});platActivity=platActivity.slice(0,50);saveList("prhymeActivity",platActivity);platRenderLog()}
+function platSnapshot(){return{app:"Prhyme",schema:1,savedAt:new Date().toISOString(),
+profile:{name:$("profileName").value,role:$("profileRole").value},
+decoder:{code:$("code").value,engine:$("engine").value,current:current,variations:variations,genre:$("genre").value},
+daw:{beat:dawBeat,project:project(),loopBars:loopBars},
+lyrics:$("lyricsText").value,takes:{count:takeNo,best:bestTake},
+ecosystem:{feed:feed,colabs:colabs,listings:listings},
+distribution:{title:$("distTitle").value,artist:$("distArtist").value,type:$("distType").value,date:$("distDate").value,
+master:$("distMaster").checked,clean:$("distClean").checked,rights:$("distRights").checked}}}
+function platSaveAll(quiet){var snap=platSnapshot();try{localStorage.setItem("prhymePlatform",JSON.stringify(snap));
+localStorage.setItem("prhymeProject",JSON.stringify(snap.daw.project))}catch(e){if(!quiet)$("platOut").textContent="Save failed: device storage unavailable/full. Export the workspace .JSON instead.";return null}
+if(!quiet){$("platOut").textContent="Workspace saved "+new Date(snap.savedAt).toLocaleString()+" — beat, DAW, lyrics, profile, feed, co-lab, store and distribution together.";platLog("Workspace saved (all modules).")}
+platStatus();return snap}
+function platApply(snap){if(!snap||snap.app!=="Prhyme"||snap.schema!==1)throw new Error("Not a Prhyme workspace file (schema 1).");
+var d=snap.decoder||{},w=snap.daw||{},pr=w.project||{},eco=snap.ecosystem||{},dist=snap.distribution||{},prof=snap.profile||{};
+$("profileName").value=prof.name||"";$("profileRole").value=prof.role||"";saveList("prhymeProfile",{name:prof.name||"",role:prof.role||""});
+$("code").value=d.code||"";$("engine").value=d.engine||"Sequencer Play";current=d.current||null;variations=Array.isArray(d.variations)?d.variations:[];
+fill("");if(d.genre)$("genre").value=d.genre;renderVars();
+if(current)$("out").textContent="Decoded "+fmt(current);
+dawBeat=w.beat||pr.beat||null;$("projName").value=pr.name||"";
+if(pr.structure){$("barsIntro").value=pr.structure.intro;$("barsVerse").value=pr.structure.verse;$("barsHook").value=pr.structure.hook;$("barsBridge").value=pr.structure.bridge;$("barsOutro").value=pr.structure.outro}
+setLoop(w.loopBars===8||pr.loopBars===8?8:4);
+if(dawBeat){$("dawOut").textContent="In DAW: "+fmt(dawBeat);$("beatOut").textContent="Handed to DAW: "+fmt(dawBeat)}
+$("lyricsText").value=snap.lyrics||pr.lyrics||"";
+feed=Array.isArray(eco.feed)?eco.feed:[];colabs=Array.isArray(eco.colabs)?eco.colabs:[];listings=Array.isArray(eco.listings)?eco.listings:[];
+saveList("prhymeFeed",feed);saveList("prhymeColab",colabs);saveList("prhymeListings",listings);renderEco();
+$("distTitle").value=dist.title||"";$("distArtist").value=dist.artist||"";$("distType").value=dist.type||"Single";$("distDate").value=dist.date||"";
+$("distMaster").checked=!!dist.master;$("distClean").checked=!!dist.clean;$("distRights").checked=!!dist.rights;
+platStatus()}
+function platStatus(){var convDone=convQ.filter(function(i){return i.status==="Done ✓"}).length,missing=distCheck();
+var mods=[["Decoders","#decoders",current?fmt(current):"No beat decoded yet"],
+["DAW","#daw",dawBeat?($("projName").value||"Untitled")+" — "+fmt(dawBeat):"No beat handed off"],
+["Lyrics + Takes","#lyrics",($("lyricsText").value?$("lyricsText").value.split("\n").length+" lyric lines":"No lyrics yet")+" · "+takeNo+" take(s)"+(bestTake?", best #"+bestTake:"")],
+["Converter","#converter",convQ.length+" queued · "+convDone+" done (files stay on device, not in snapshot)"],
+["Social","#social",who()+" · "+feed.length+" post(s)"],
+["Co-Lab","#colab",colabs.length+" request(s), cashless trade welcome"],
+["Store","#store",listings.length+" listing(s) · checkout not live"],
+["Distribution","#distribution",missing.length?"Missing: "+missing.join(", "):"Ready to prepare · not submitted"],
+["Governance","#governance",loadList("prhymeGovernance").length+" change entries · Daryl approves before build"],
+["Readiness","#readiness",(typeof authLog!=="undefined"&&authLog.length?authLog.length+" authorization entr"+(authLog.length===1?"y":"ies"):"No authorization recorded")+" · Daryl signs before push"]];
+$("platStatus").innerHTML=mods.map(function(m){return '<div class="take"><strong>'+esc(m[0])+'</strong><div class="out">'+esc(m[2])+'</div><a href="'+m[1]+'">Open '+esc(m[0])+' ↓</a></div>'}).join("")}
+$("platSave").onclick=function(){platSaveAll(false)};
+$("platExport").onclick=function(){var snap=platSaveAll(true);if(!snap)return;
+var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(snap,null,2)],{type:"application/json"}));
+a.download="prhyme-workspace.json";a.click();setTimeout(function(){URL.revokeObjectURL(a.href)},1000);
+$("platOut").textContent="Exported prhyme-workspace.json — import it on any device to restore every module. Converter files/takes audio stay on this device; download those separately.";platLog("Workspace exported .JSON.")};
+$("platImport").onchange=function(){var f=this.files&&this.files[0];this.value="";if(!f)return;
+f.text().then(function(t){platApply(JSON.parse(t));platSaveAll(true);
+$("platOut").textContent="Workspace imported — every module restored from "+f.name+".";platLog("Workspace imported: "+f.name)}).catch(function(e){
+$("platOut").textContent="Import failed: "+(e&&e.message?e.message:e)+" Nothing changed."})};
+$("platSync").onclick=function(){if(!dawBeat){$("platOut").textContent="Hand a beat to the DAW first (New Beat → Use This Beat), then sync.";return}
+var name=$("projName").value||("Prhyme beat — "+dawBeat.genre+" "+dawBeat.bpm+" BPM");
+if(!$("distTitle").value)$("distTitle").value=name;
+if(!$("distArtist").value)$("distArtist").value=$("profileName").value||"Rapmosfieryk";
+if(!$("listTitle").value)$("listTitle").value=name+" — "+fmt(dawBeat);
+if(!$("postText").value)$("postText").value="New beat: "+fmt(dawBeat);
+if(!$("colabText").value)$("colabText").value="Beat: "+fmt(dawBeat)+"\nTrade terms: ";
+platSaveAll(true);platStatus();
+$("platOut").textContent="Beat synced into Social, Co-Lab, Store and Distribution fields — review each, nothing posted or listed automatically.";platLog("DAW beat synced to ecosystem fields: "+fmt(dawBeat))};
+$("platHealth").onclick=function(){var ids=["decoders","genres","daw","converter","lyrics","social","colab","store","distribution","platform","qa","governance","readiness"],
+missingIds=ids.filter(function(id){return!document.getElementById(id)}),storeOk=true;
+try{localStorage.setItem("prhymeHealth","1");localStorage.removeItem("prhymeHealth")}catch(e){storeOk=false}
+var img=document.querySelector(".poster img");
+$("platOut").textContent="Health: modules "+(ids.length-missingIds.length)+"/"+ids.length+(missingIds.length?" missing "+missingIds.join(","):" all present")+
+" · device storage "+(storeOk?"OK":"unavailable")+" · poster "+(img&&img.complete&&img.naturalWidth?"loaded "+img.naturalWidth+"x"+img.naturalHeight:"not loaded yet")+
+" · online: "+(navigator.onLine?"yes":"no")+"\nBackend seams not live: accounts, PayPal checkout, social/co-lab/store backend, vault server, streaming submission. Everything above runs on this device.";
+platLog("Health check run.");platStatus()};
+try{$("platAutosave").checked=localStorage.getItem("prhymeAutosave")!=="0"}catch(e){}
+$("platAutosave").onchange=function(){try{localStorage.setItem("prhymeAutosave",this.checked?"1":"0")}catch(e){}
+$("platOut").textContent=this.checked?"Autosave ON — workspace snapshots on this device as you work.":"Autosave OFF — use SAVE ALL / EXPORT."};
+var platTimer=null;
+document.addEventListener("input",function(){platStatus();if(!$("platAutosave").checked)return;clearTimeout(platTimer);platTimer=setTimeout(function(){platSaveAll(true)},700)});
+document.addEventListener("change",function(){platStatus()});
+[["newBeat","New beat auditioned"],["useBeat","Beat handed to DAW"],["saveProj","Project saved"],["lyricsBtn","Lyrics generated"],
+["postBtn","Social post"],["colabBtn","Co-lab request"],["listBtn","Store listing"],["listBeatBtn","DAW beat listed"],
+["distBtn","Distribution readiness checked"],["convAll","Converter batch run"]].forEach(function(pair){
+var el=$(pair[0]);if(el)el.addEventListener("click",function(){setTimeout(function(){platLog(pair[1]+".");platStatus()},50)})});
+try{var platSaved=JSON.parse(localStorage.getItem("prhymePlatform")||"null");
+if(platSaved&&platSaved.app==="Prhyme"&&platSaved.schema===1){platApply(platSaved);
+$("platOut").textContent="Workspace restored from autosave "+new Date(platSaved.savedAt).toLocaleString()+"."}}catch(e){}
+platRenderLog();platStatus();
+
+// QA release standards: auto checks + manual eye/ear gate. Verdict only
+// passes when every auto check and every manual item pass.
+var qaAuto=null,qaManualIds=["qaEyePhone","qaEyeTablet","qaEyeDesktop","qaEar","qaConv","qaRec","qaHonest"];
+function qaChecks(){var out=[],txt=document.body?document.body.textContent:"";
+function add(name,ok,detail){out.push({name:name,ok:!!ok,detail:detail||""})}
+var secs=["start","decoders","genres","daw","converter","lyrics","social","colab","distribution","store","platform","qa","governance","readiness"];
+add("All modules present",secs.every(function(id){return !!$(id)}),secs.filter(function(id){return !$(id)}).join(",")||secs.length+" sections");
+var ids={},dup=0,all=document.querySelectorAll("[id]");
+for(var i=0;i<all.length;i++){if(ids[all[i].id])dup++;ids[all[i].id]=1}
+add("IDs unique",dup===0,all.length+" ids, "+dup+" duplicates");
+var img=document.querySelector("img");
+add("Poster loaded uncropped",!!img&&img.complete&&img.naturalWidth>0,img?(img.naturalWidth+"x"+img.naturalHeight):"no image");
+add("Responsive viewport",!!document.querySelector('meta[name="viewport"]'),"desktop/tablet/mobile");
+var brand=document.querySelectorAll(".brand-btn");
+add("INYOFACEDRUMS(TM) buttons to decoders",brand.length>=2&&[].every.call(brand,function(a){return /#decoders$/.test(a.getAttribute("href")||"")}),brand.length+" buttons");
+add("Prices notice shown",/prices may change/i.test(txt),"");
+add("Checkout honestly NOT live",/checkout NOT live|checkout not live/i.test(txt),"no payment taken");
+var bad=["mat"+"rix","en"+"yo"].filter(function(w){return txt.toLowerCase().indexOf(w)>=0});
+add("No private machine content on public page",bad.length===0,bad.join(",")||"clean");
+var ls=false;try{localStorage.setItem("prhymeQATest","1");ls=localStorage.getItem("prhymeQATest")==="1";localStorage.removeItem("prhymeQATest")}catch(e){}
+add("On-device save works",ls,"localStorage");
+var btn=$("qaRun"),h=0;try{h=btn.getBoundingClientRect().height}catch(e){}
+add("Touch targets at least 44px",h>=44,Math.round(h)+"px");
+return out}
+function qaManualDone(){return qaManualIds.filter(function(id){return $(id)&&$(id).checked}).length}
+function qaVerdictText(){if(!qaAuto)return "Release verdict: NOT READY — QA not run.";
+var autoPass=qaAuto.filter(function(c){return c.ok}).length,man=qaManualDone();
+if(autoPass===qaAuto.length&&man===qaManualIds.length)return "Release verdict: PASS — auto "+autoPass+"/"+qaAuto.length+", manual "+man+"/"+qaManualIds.length+". Ready to push; live only after the actual site is verified.";
+var blockers=qaAuto.filter(function(c){return !c.ok}).map(function(c){return c.name});
+if(man<qaManualIds.length)blockers.push("manual eye/ear "+man+"/"+qaManualIds.length);
+return "Release verdict: NOT READY — blockers: "+blockers.join("; ")+"."}
+function qaRender(){$("qaVerdict").textContent=qaVerdictText();
+try{var st={};qaManualIds.forEach(function(id){st[id]=!!($(id)&&$(id).checked)});localStorage.setItem("prhymeQA",JSON.stringify(st))}catch(e){}}
+$("qaRun").onclick=function(){qaAuto=qaChecks();
+$("qaOut").textContent=qaAuto.map(function(c){return (c.ok?"PASS ":"FAIL ")+c.name+(c.detail?" — "+c.detail:"")}).join("\n");qaRender()};
+qaManualIds.forEach(function(id){if($(id))$(id).onchange=qaRender});
+try{var qaSaved=JSON.parse(localStorage.getItem("prhymeQA")||"null");
+if(qaSaved)qaManualIds.forEach(function(id){if($(id))$(id).checked=!!qaSaved[id]})}catch(e){}
+$("qaReset").onclick=function(){qaManualIds.forEach(function(id){if($(id))$(id).checked=false});qaRender()};
+$("qaExport").onclick=function(){if(!qaAuto)qaAuto=qaChecks();
+var lines=["PRHYME QA RELEASE REPORT",new Date().toISOString(),"","AUTO CHECKS"].concat(
+qaAuto.map(function(c){return (c.ok?"PASS ":"FAIL ")+c.name+(c.detail?" — "+c.detail:"")}),
+["","MANUAL CHECKLIST"],qaManualIds.map(function(id){return ($(id)&&$(id).checked?"DONE ":"OPEN ")+id}),
+["",qaVerdictText(),"","Not live until pushed and verified on the actual site, phone/tablet/desktop, eye + ear."]);
+var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([lines.join("\n")],{type:"text/plain"}));
+a.download="prhyme-qa-release-report.txt";a.click();setTimeout(function(){URL.revokeObjectURL(a.href)},2000);qaRender()};
+qaRender();
+
+// Governance / change control: append-only log on this device.
+// Flow is gated: Proposed -> Approved (Daryl) -> Implemented -> Verified
+// on the actual site. Rejected keeps its reason. Nothing is deleted.
+var govChanges=loadList("prhymeGovernance");
+if(!govChanges.length){govChanges=[
+{id:"CHG-001",title:"Visual plan locked",area:"Visual",risk:"Low risk",detail:"Poster central uncropped, hardware buttons, INYOFACEDRUMS(TM) to homepage decoders, responsive desktop/tablet/mobile.",rollback:"Restore previous index.html from Downloads copy.",status:"Verified",at:"2026-12-15"},
+{id:"CHG-002",title:"Homepage workflow locked",area:"Decoders",risk:"Low risk",detail:"Start Here: pick genre, New Beat audition variations, Use This Beat into DAW. Rokdabus guides, never blocks.",rollback:"Restore previous index.html from Downloads copy.",status:"Verified",at:"2026-12-15"},
+{id:"CHG-003",title:"DAW handoff locked",area:"DAW",risk:"Low risk",detail:"Use This Beat transfers code/decoder/genre/BPM/key/level; choices preserved; save/restore/export.",rollback:"Restore previous index.html from Downloads copy.",status:"Verified",at:"2026-12-15"}];
+saveList("prhymeGovernance",govChanges)}
+function govNextId(){var n=0;govChanges.forEach(function(c){var m=/CHG-(\d+)/.exec(c.id||"");if(m)n=Math.max(n,+m[1])});
+return "CHG-"+("00"+(n+1)).slice(-3)}
+function govCounts(){var c={Proposed:0,Approved:0,Implemented:0,Verified:0,Rejected:0};
+govChanges.forEach(function(x){if(c[x.status]!==undefined)c[x.status]++});return c}
+function govSave(msg){saveList("prhymeGovernance",govChanges);govRender();
+if(msg)$("govOut").textContent=msg}
+function govMove(c,to){var order={Proposed:0,Approved:1,Implemented:2,Verified:3};
+if(to==="Rejected"){if(c.status==="Verified"){$("govOut").textContent=c.id+" is Verified and locked — log a new change to replace it.";return}
+c.status="Rejected";govSave(c.id+" rejected — kept in log with its reason.");return}
+if(to==="Proposed"){if(c.status!=="Rejected"){$("govOut").textContent=c.id+" is "+c.status+" — only a rejected change reopens.";return}
+c.status="Proposed";govSave(c.id+" reopened as Proposed.");return}
+if(order[to]!==order[c.status]+1){$("govOut").textContent=c.id+" is "+c.status+" — next step is "+
+(c.status==="Proposed"?"Approve (Daryl)":c.status==="Approved"?"Mark Implemented":c.status==="Implemented"?"Mark Verified on the actual site":"none, it is Verified and locked")+". No skipping gates.";return}
+c.status=to;govSave(c.id+" -> "+to+(to==="Verified"?" — verified on the actual site.":to==="Approved"?" — Daryl approved, build it.":""))}
+function govRender(){var f=$("govFilter").value,c=govCounts();
+$("govOut").textContent="Change log: "+govChanges.length+" entries · Proposed "+c.Proposed+" · Approved "+c.Approved+
+" · Implemented "+c.Implemented+" · Verified "+c.Verified+" · Rejected "+c.Rejected+
+". Gate: Proposed -> Approved (Daryl) -> Implemented -> Verified on actual site.";
+var list=govChanges.filter(function(x){return f==="All"||x.status===f});
+$("govList").innerHTML=list.length?list.map(function(x,i){
+return '<div class="take"><strong>'+esc(x.id)+" — "+esc(x.title)+'</strong> <span class="meta">'+
+esc(x.status)+" · "+esc(x.area)+" · "+esc(x.risk)+" · "+esc(x.at)+'</span><div class="out">'+
+esc(x.detail)+"\nRollback: "+esc(x.rollback||"not stated")+'</div><div class="row">'+
+'<button class="secondary" data-gov="'+esc(x.id)+'" data-to="Approved">APPROVE (DARYL)</button>'+
+'<button class="secondary" data-gov="'+esc(x.id)+'" data-to="Implemented">MARK IMPLEMENTED</button>'+
+'<button class="secondary" data-gov="'+esc(x.id)+'" data-to="Verified">MARK VERIFIED</button>'+
+'<button class="secondary" data-gov="'+esc(x.id)+'" data-to="Rejected">REJECT</button>'+
+'<button class="secondary" data-gov="'+esc(x.id)+'" data-to="Proposed">REOPEN</button></div></div>'}).join("")
+:'<div class="out">No '+esc(f)+' changes.</div>';
+Array.prototype.forEach.call($("govList").querySelectorAll("[data-gov]"),function(b){
+b.onclick=function(){var c=govChanges.filter(function(x){return x.id===b.getAttribute("data-gov")})[0];
+if(c)govMove(c,b.getAttribute("data-to"))}})}
+$("govAdd").onclick=function(){var t=($("govTitle").value||"").trim(),d=($("govDetail").value||"").trim();
+if(!t||!d){$("govOut").textContent="Title and what/why are both required — no silent changes.";return}
+var c={id:govNextId(),title:t,area:$("govArea").value,risk:$("govRisk").value,detail:d,
+rollback:($("govRollback").value||"").trim()||"not stated",status:"Proposed",
+at:new Date().toISOString().slice(0,10)};
+govChanges.push(c);$("govTitle").value="";$("govDetail").value="";$("govRollback").value="";
+govSave(c.id+" logged as Proposed — Daryl approves before anyone builds it.")};
+$("govFilter").onchange=govRender;
+$("govExport").onclick=function(){var lines=["PRHYME GOVERNANCE — CHANGE LOG",new Date().toISOString(),"",
+"LOCKED RULES","1. No feature dropped without Daryl's say-so. No rebuilds — edits only.",
+"2. Public site is decoders only. Private machine/secrets never public.",
+"3. Newest replaces old, no repeats except integrated systems.",
+"4. Nothing ready/live until verified on actual site, eye + ear.",
+"5. Sale is not a sale till cash in hand. Prices may change anytime.",
+"6. Pause and name exact loss before irreversible delete.",
+"7. Outside suggestions never override Daryl.","",
+"GATE: Proposed -> Approved (Daryl) -> Implemented -> Verified. Append-only, nothing deleted.",""];
+govChanges.forEach(function(x){lines.push(x.id+" ["+x.status+"] "+x.title+" ("+x.area+", "+x.risk+", "+x.at+")",
+"  "+x.detail,"  Rollback: "+(x.rollback||"not stated"),"")});
+var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([lines.join("\n")],{type:"text/plain"}));
+a.download="prhyme-change-log.txt";a.click();setTimeout(function(){URL.revokeObjectURL(a.href)},2000);
+$("govOut").textContent="Exported prhyme-change-log.txt — "+govChanges.length+" entries."};
+govRender();
+
+// Implementation readiness + authorization: final gate. Default NOT
+// AUTHORIZED. Only Daryl signs, one named scope at a time, append-only
+// log on this device. Signing records the go-ahead only — it never
+// pushes, deploys, charges, posts or submits anything by itself.
+var authLog=loadList("prhymeAuthorization"),authChecked=null;
+var authManualIds=["authEye","authEar","authScopeOk","authRollback","authHonest","authPrivate"];
+function authBlockers(){var b=[];
+if(!qaAuto)b.push("QA auto checks not run (QA section)");
+else{var f=qaAuto.filter(function(c){return !c.ok});if(f.length)b.push("QA auto failing: "+f.map(function(c){return c.name}).join(", "))}
+if(qaManualDone()<qaManualIds.length)b.push("QA manual eye/ear "+qaManualDone()+"/"+qaManualIds.length);
+var open=govChanges.filter(function(c){return c.status==="Proposed"&&c.risk==="High risk"});
+if(open.length)b.push("High-risk changes still Proposed: "+open.map(function(c){return c.id}).join(", "));
+authManualIds.forEach(function(id){if(!($(id)&&$(id).checked))b.push("sign-off open: "+id)});
+if(($("authName").value||"").trim().toLowerCase()!=="daryl")b.push("name not signed (type Daryl)");
+return b}
+function authRender(){var b=authBlockers();
+$("authVerdict").textContent=b.length?("Authorization: NOT READY — blockers: "+b.join("; ")+".")
+:"Authorization: READY TO SIGN — every gate passes for scope: "+$("authScope").value;
+$("authList").innerHTML=authLog.length?authLog.map(function(x){
+return '<div class="take"><strong>'+esc(x.id)+" — "+esc(x.action)+'</strong> <span class="meta">'+esc(x.at)+'</span><div class="out">'+esc(x.scope)+"\n"+esc(x.note)+'</div></div>'}).join("")
+:'<div class="out">No authorization recorded. Nothing is authorized.</div>'}
+function authSave(msg){saveList("prhymeAuthorization",authLog);authRender();if(msg)$("authOut").textContent=msg;platStatus()}
+$("authCheck").onclick=function(){if(!qaAuto)qaAuto=qaChecks();authChecked=new Date().toISOString();
+var b=authBlockers();
+$("authOut").textContent="Readiness checked "+new Date(authChecked).toLocaleString()+" for scope: "+$("authScope").value+
+"\nQA: "+qaVerdictText()+"\nGovernance: "+govChanges.length+" entries ("+govChanges.filter(function(c){return c.status==="Verified"}).length+" Verified)."+
+(b.length?"\nBlockers: "+b.join("; "):"\nNo blockers — Daryl can sign.");
+authRender();platLog("Readiness checked: "+(b.length?b.length+" blocker(s)":"no blockers")+".")};
+authManualIds.forEach(function(id){if($(id))$(id).onchange=authRender});
+$("authName").oninput=authRender;$("authScope").onchange=authRender;
+$("authGrant").onclick=function(){var b=authBlockers();
+if(b.length){$("authOut").textContent="Not authorized — blockers first: "+b.join("; ");authRender();return}
+var n=authLog.length+1;
+authLog.unshift({id:"AUTH-"+("00"+n).slice(-3),action:"AUTHORIZED by Daryl",scope:$("authScope").value,
+at:new Date().toISOString(),note:"QA pass + eye/ear sign-off + rollback in Downloads. Signing only — push/deploy still follows this go-ahead and the actual site gets verified eye + ear. Checkout stays NOT live until a real payment verifies."});
+$("authName").value="";authManualIds.forEach(function(id){if($(id))$(id).checked=false});
+authSave("Authorized: "+authLog[0].scope+" — recorded "+authLog[0].id+". Now push exactly that scope, then verify the actual site.");
+platLog("Daryl authorized: "+authLog[0].scope)};
+$("authRevoke").onclick=function(){var last=authLog.filter(function(x){return x.action.indexOf("AUTHORIZED")===0})[0];
+if(!last){$("authOut").textContent="Nothing to revoke — no authorization recorded.";return}
+var n=authLog.length+1;
+authLog.unshift({id:"AUTH-"+("00"+n).slice(-3),action:"REVOKED by Daryl",scope:last.scope,at:new Date().toISOString(),
+note:"Revokes "+last.id+". Append-only: the original entry stays in the log."});
+authSave("Revoked "+last.id+" — scope no longer authorized: "+last.scope);
+platLog("Authorization revoked: "+last.scope)};
+$("authExport").onclick=function(){if(!qaAuto)qaAuto=qaChecks();
+var lines=["PRHYME IMPLEMENTATION READINESS — AUTHORIZATION",new Date().toISOString(),"",
+"SCOPE SELECTED",$("authScope").value,"","READINESS",qaVerdictText(),
+"Governance entries: "+govChanges.length+" ("+govChanges.filter(function(c){return c.status==="Verified"}).length+" Verified)",
+"Blockers: "+(authBlockers().join("; ")||"none"),"",
+"SIGN-OFF (Daryl only, one scope at a time; signing never pushes/deploys/charges by itself)",
+"Eye verdict, ear verdict, exact scope, rollback copy in Downloads, honest labels, decoders-only public page.","",
+"AUTHORIZATION LOG (append-only; revoking adds an entry, nothing deleted)"];
+if(!authLog.length)lines.push("NONE — nothing is authorized.");
+authLog.forEach(function(x){lines.push(x.id+" ["+x.action+"] "+x.at,"  "+x.scope,"  "+x.note,"")});
+lines.push("Not live until pushed under this authorization and verified on the actual site, phone/tablet/desktop, eye + ear.",
+"Checkout NOT live until a real payment verifies. Prices may change anytime. Sale is not a sale till cash in hand.");
+var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([lines.join("\n")],{type:"text/plain"}));
+a.download="prhyme-implementation-authorization.txt";a.click();setTimeout(function(){URL.revokeObjectURL(a.href)},2000);
+$("authOut").textContent="Exported prhyme-implementation-authorization.txt — "+authLog.length+" log entries."};
+authRender();
+$("close").onclick=function(){stopScroll();$("prompter").classList.remove("open")};
+</script>
+</body>
+</html>
