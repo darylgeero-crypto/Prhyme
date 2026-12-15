@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0d0d10">
-<title>Appmosfieryk — Prhyme Decoders</title>
+<title>INYOFACEDRUMS(TM) — Prhyme</title>
 <style>
 *,*::before,*::after{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
@@ -116,22 +116,22 @@ button:active{transform:translateY(1px)}
 <body>
 <div class="notes-bg" aria-hidden="true"><span style="left:4%;font-size:42px;animation-duration:19s">♪</span><span style="left:12%;font-size:28px;animation-duration:24s;animation-delay:-6s">♫</span><span style="left:22%;font-size:54px;animation-duration:21s;animation-delay:-12s">♩</span><span style="left:34%;font-size:32px;animation-duration:27s;animation-delay:-3s">♬</span><span style="left:47%;font-size:46px;animation-duration:20s;animation-delay:-15s">♪</span><span style="left:59%;font-size:30px;animation-duration:25s;animation-delay:-8s">♫</span><span style="left:70%;font-size:56px;animation-duration:22s;animation-delay:-18s">♩</span><span style="left:81%;font-size:34px;animation-duration:26s;animation-delay:-5s">♬</span><span style="left:90%;font-size:48px;animation-duration:18s;animation-delay:-10s">♪</span><span style="left:96%;font-size:26px;animation-duration:23s;animation-delay:-14s">♫</span></div>
 <main>
-<h1>Appmosfieryk — Prhyme Decoders</h1>
+<h1>INYOFACEDRUMS(TM)</h1>
 <p>Prhyme / Laying first round beatdowns to all around since 2026</p>
 <p><a class="brand-btn" href="./#decoders">INYOFACEDRUMS(TM)</a></p>
 <div class="row" aria-label="Preview size"><button class="secondary" id="viewPhone" type="button">📱 PHONE VIEW</button><button class="secondary" id="viewTablet" type="button">▭ TABLET VIEW</button><button class="secondary" id="viewDesktop" type="button">🖥 DESKTOP VIEW</button></div>
-<div class="topbar"><nav aria-label="Prhyme"><a href="./#decoders">Decoders</a><a href="./#genres">Genres</a><a href="./#daw">DAW</a><a href="./#converter">Converter</a><a href="./#lyrics">Lyrics</a><a href="./#social">Social</a><a href="./#colab">Co-Lab</a><a href="./#store">Store</a><a href="./#distribution">Distribution</a><a href="./#platform">Platform</a><a href="./#qa">QA</a><a href="./#governance">Governance</a><a href="./#readiness">Readiness</a></nav><span><a href="https://www.soundclick.com/Rapmosfieryk">SoundClick</a> · <a href="https://www.youtube.com/channel/UCHoyICo8YZI4ey-wQu-5Xlg">YouTube</a></span></div>
-<figure class="poster"><div class="poster-wrap"><img src="poster.jpg" width="1536" height="1024" alt="INYOFACEDRUMS(TM) decoder poster" fetchpriority="high" decoding="async"><button id="posterGenPlay" class="poster-play" type="button" aria-label="Generate and play"><span class="pp-icon">▶</span><span class="pp-text">GENERATE<br>&amp; PLAY</span></button></div><figcaption>DECODER POSTER — vault codes in, beats out</figcaption></figure>
+<div class="topbar"><nav aria-label="Prhyme"><a href="./#genres">Genres</a><a href="./#daw">DAW</a><a href="./#converter">Converter</a><a href="./#lyrics">Lyrics</a><a href="./#social">Social</a><a href="./#colab">Co-Lab</a><a href="./#store">Store</a><a href="./#distribution">Distribution</a><a href="./#platform">Platform</a><a href="./#qa">QA</a><a href="./#governance">Governance</a><a href="./#readiness">Readiness</a></nav><span><a href="https://www.soundclick.com/Rapmosfieryk">SoundClick</a> · <a href="https://www.youtube.com/channel/UCHoyICo8YZI4ey-wQu-5Xlg">YouTube</a></span></div>
+<figure class="poster"><div class="poster-wrap"><img src="poster.jpg" width="1536" height="1024" alt="INYOFACEDRUMS(TM) decoder poster" fetchpriority="high" decoding="async"><button id="posterGenPlay" class="poster-play" type="button" aria-label="Generate and play"><span class="pp-icon">▶</span><span class="pp-text">GENERATE<br>&amp; PLAY</span></button></div><figcaption>INYOFACEDRUMS(TM) — Hit It!</figcaption></figure>
 <section class="wide" id="start" style="margin-bottom:16px"><h2>Start Here</h2>
 <p>1. Pick a genre. 2. New Beat to audition. 3. Use This Beat hands it to the DAW, choices preserved. Rokdabus guides, never blocks.</p>
 <div class="row"><button id="newBeat">NEW BEAT</button> <button id="useBeat" class="secondary">USE THIS BEAT</button></div>
 <div class="out" id="beatOut" aria-live="polite">Choose genre below, or tap New Beat.</div><div class="row" id="variations" aria-label="Audition variations"></div></section>
 <div class="grid">
-<section class="wide" id="decoders"><h2>Decoders</h2>
+<section class="wide" id="decoders" style="display:none" aria-hidden="true"><h2>Decoders</h2>
 <label>Decoder <select id="engine"><option>Sequencer Play</option><option>Appmosfieryk</option><option>Newest</option><option>Random / Mixed</option></select></label>
 <div class="row"><input id="code" placeholder="Vault / Enc.key code" aria-label="Decoder code" autocomplete="off">
 <button id="vault" class="secondary">SEND TO VAULT / GET BACK</button></div>
-<div class="out" id="out" aria-live="polite">Pick West Coast, Detroit, Cree8ion or any genre, then GENERATE &amp; PLAY — it decodes automatically and plays.</div></section>
+<div class="out" id="out" aria-live="polite"></div></section>
 <section id="genres"><h2>Genres</h2>
 <div class="row"><input id="search" type="search" placeholder="Search genres" aria-label="Search genres">
 <select id="genre" aria-label="Genre"></select></div>
@@ -292,8 +292,8 @@ function setView(w){document.querySelector("main").style.maxWidth=w;document.que
 $("viewPhone").onclick=function(){setView("430px")};
 $("viewTablet").onclick=function(){setView("820px")};
 $("viewDesktop").onclick=function(){setView("1400px")};
-$("genre").onchange=function(){$("genreOut").textContent=this.value+" — generating + playing, decoding automatically.";$("newBeat").click()};
-["Detroit Hip-Hop","Cree8ion Hip-Hop","West Coast Hip-Hop","Trap","Drill","Lo-Fi","House","Techno","Dubstep","Drum & Bass","R&B","Funk","Afrobeats","Reggae","Dancehall","Gospel","Country","Jazz","Rock","Pop"].forEach(function(g){var b=document.createElement("button");b.className="secondary";b.textContent=g.replace(" Hip-Hop","");b.onclick=function(){$("genre").value=g;$("genreOut").textContent=g+" — generating + playing, decoding automatically.";$("newBeat").click()};$("genreBtns").appendChild(b)});
+$("genre").onchange=function(){$("genreOut").textContent=this.value+" — generating + playing.";$("newBeat").click()};
+["Detroit Hip-Hop","Cree8ion Hip-Hop","West Coast Hip-Hop","Trap","Drill","Lo-Fi","House","Techno","Dubstep","Drum & Bass","R&B","Funk","Afrobeats","Reggae","Dancehall","Gospel","Country","Jazz","Rock","Pop"].forEach(function(g){var b=document.createElement("button");b.className="secondary";b.textContent=g.replace(" Hip-Hop","");b.onclick=function(){$("genre").value=g;$("genreOut").textContent=g+" — generating + playing.";$("newBeat").click()};$("genreBtns").appendChild(b)});
 function genLyrics(){var b=dawBeat||current,g=b?b.genre:($("genre").value||"Hip-Hop"),bpm=b?b.bpm:90,key=b?b.key:"A";
 return "[HOOK — "+g+" "+bpm+" BPM key "+key+"]\nLaying first round beatdowns to all around\n(breath)\nSoulful, passionate, straight to the soul\n(breath)\nMusic is the universal language\nFeel the love in every generation\n\n[VERSE]\nCame from the bottom with a heart full of light\nEvery bar a prayer, every beat taking flight\nNo hate in my chest, just love in the sound\nPrhyme on the rise, hear it shake the ground\n(breath)\nWords ears don't comprehend, soul understands\nEternal love moving through these hands\n\n[HOOK]\nLaying first round beatdowns to all around\nSoulful, passionate, straight to the soul\nMusic is the universal language\nFeel the love in every generation"}
 function openPrompter(){$("prompterText").textContent=$("lyricsText").value;$("prompter").classList.add("open");$("prompter").scrollTop=0}
@@ -328,7 +328,7 @@ $("stopRec").onclick=function(){if(recorder&&recorder.state!=="inactive")recorde
 $("promptVoiceRec").onclick=function(){startRec("voice")};
 $("promptVideoRec").onclick=function(){startRec("video")};
 $("promptStopRec").onclick=function(){if(recorder&&recorder.state!=="inactive")recorder.stop()};
-$("newBeat").onclick=function(){var g=$("genre").value||G[0];$("code").value="INYO-"+g.replace(/[^A-Z]/gi,"").slice(0,4).toUpperCase()+"-"+Math.floor(1000+Math.random()*9000);doDecode();if(current){current.genre=g;$("out").textContent="Decoded automatically: "+current.code+" -> "+current.decoder+" | "+g+" | "+current.bpm+" BPM | key "+current.key+" | "+current.level}$("beatOut").textContent="▶ Playing: "+$("out").textContent;playBeat()};
+$("newBeat").onclick=function(){var g=$("genre").value||G[0];$("code").value="INYO-"+g.replace(/[^A-Z]/gi,"").slice(0,4).toUpperCase()+"-"+Math.floor(1000+Math.random()*9000);doDecode();if(current){current.genre=g;$("out").textContent=""+current.code+" -> "+current.decoder+" | "+g+" | "+current.bpm+" BPM | key "+current.key+" | "+current.level}$("beatOut").textContent="▶ Playing: "+$("out").textContent;playBeat()};
 function fmt(r){return r.code+" | "+r.decoder+" | "+r.genre+" | "+r.bpm+" BPM | key "+r.key+" | "+r.level}
 function renderVars(){$("variations").innerHTML="";variations.forEach(function(r,i){var b=document.createElement("button");b.className="secondary";b.textContent="VAR "+(i+1)+" "+r.genre+" "+r.bpm;b.setAttribute("aria-pressed",current===r?"true":"false");b.onclick=function(){current=r;$("code").value=r.code;$("engine").value=r.decoder;$("out").textContent="Decoded "+fmt(r);$("beatOut").textContent="▶ Playing: "+fmt(r);renderVars();playBeat()};$("variations").appendChild(b)})}
 var _new=$("newBeat").onclick;$("newBeat").onclick=function(){_new();if(current){variations.push(current);if(variations.length>10)variations.shift();renderVars()}};
