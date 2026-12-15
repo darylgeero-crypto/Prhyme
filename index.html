@@ -53,10 +53,10 @@ button:disabled{opacity:.55;cursor:not-allowed;box-shadow:none}
 button:active{transform:translateY(1px)}
 :focus-visible{outline:3px solid #ffb59d;outline-offset:2px}
 .out{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;white-space:pre-wrap;overflow-wrap:anywhere;margin-top:14px}
-#prompter{position:fixed;inset:0;height:100dvh;background:#000;color:#fff;display:none;padding:clamp(20px,4vw,44px);padding-top:max(clamp(20px,4vw,44px),env(safe-area-inset-top));padding-bottom:max(clamp(20px,4vw,44px),env(safe-area-inset-bottom));font-size:clamp(24px,6vw,44px);line-height:1.35;white-space:pre-wrap;overflow-wrap:anywhere;overflow:auto;overscroll-behavior:contain;z-index:10}
+#prompter{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(1100px,94vw);height:min(82dvh,760px);background:#000;color:#fff;display:none;padding:clamp(20px,4vw,44px);border:1px solid #454552;border-radius:18px;box-shadow:0 24px 80px rgba(0,0,0,.75);font-size:clamp(24px,6vw,44px);line-height:1.35;white-space:pre-wrap;overflow-wrap:anywhere;overflow:auto;overscroll-behavior:contain;z-index:20}
 #prompter.open{display:block}
 #prompterText{max-width:72%}
-.prompter-side{position:fixed;right:max(16px,env(safe-area-inset-right));top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:12px;width:min(220px,26vw);z-index:11}
+.prompter-side{position:absolute;right:16px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:12px;width:min(220px,26vw);z-index:11}
 .prompter-side button{flex:none;width:100%;min-height:56px;font-size:16px}
 @media (max-width:640px){#prompterText{max-width:62%}.prompter-side{width:32vw}.prompter-side button{font-size:14px;padding:10px 6px}}
 #close{float:right;width:auto;flex:none;margin:0 0 16px 16px}
@@ -279,10 +279,11 @@ fill("");$("search").oninput=function(){fill(this.value)};
 $("genre").onchange=function(){$("genreOut").textContent=this.value+" selected."};
 function genLyrics(){var b=dawBeat||current,g=b?b.genre:($("genre").value||"Hip-Hop"),bpm=b?b.bpm:90,key=b?b.key:"A";
 return "[HOOK — "+g+" "+bpm+" BPM key "+key+"]\nLaying first round beatdowns to all around\n(breath)\nSoulful, passionate, straight to the soul\n(breath)\nMusic is the universal language\nFeel the love in every generation\n\n[VERSE]\nCame from the bottom with a heart full of light\nEvery bar a prayer, every beat taking flight\nNo hate in my chest, just love in the sound\nPrhyme on the rise, hear it shake the ground\n(breath)\nWords ears don't comprehend, soul understands\nEternal love moving through these hands\n\n[HOOK]\nLaying first round beatdowns to all around\nSoulful, passionate, straight to the soul\nMusic is the universal language\nFeel the love in every generation"}
-$("lyricsBtn").onclick=function(){$("lyricsText").value=genLyrics();$("recOut").textContent="Lyrics generated clean — edit, open prompter, record a take."};
+function openPrompter(){$("prompterText").textContent=$("lyricsText").value;$("prompter").classList.add("open");$("prompter").scrollTop=0}
+$("lyricsBtn").onclick=function(){$("lyricsText").value=genLyrics();$("recOut").textContent="Lyrics generated clean — prompter popped up over the DAW. Record a take on the right.";openPrompter()};
 var promptTimer=null;
 function stopScroll(){if(promptTimer)clearInterval(promptTimer);promptTimer=null;$("promptPlay").textContent="▶ SCROLL"}
-$("prompterBtn").onclick=function(){if(!$("lyricsText").value)$("lyricsBtn").click();$("prompterText").textContent=$("lyricsText").value;$("prompter").classList.add("open");$("prompter").scrollTop=0};
+$("prompterBtn").onclick=function(){if(!$("lyricsText").value){$("lyricsBtn").click();return}openPrompter()};
 $("promptRestart").onclick=function(){$("prompter").scrollTop=0};
 $("promptPlay").onclick=function(){if(promptTimer){stopScroll();return}var sp=+$("promptSpeed").value;if(!sp){$("promptPlay").textContent="SPEED: STILL";return}$("promptPlay").textContent="❚❚ PAUSE";promptTimer=setInterval(function(){$("prompter").scrollTop+=sp/10;if($("prompter").scrollTop+$("prompter").clientHeight>=$("prompter").scrollHeight)stopScroll()},100)};
 var recorder=null,recStream=null,recChunks=[],takeNo=0,bestTake=0;
