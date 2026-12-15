@@ -2953,6 +2953,17 @@ def home():
                                  "static", "appmosfieryk.html"))
 
 
+@app.get("/decoders")
+@app.get("/index.html")
+def decoders_page():
+    return send_file(os.path.join(os.path.dirname(os.path.abspath(__file__)), "index.html"))
+
+
+@app.get("/poster.jpg")
+def decoders_poster():
+    return send_file(os.path.join(os.path.dirname(os.path.abspath(__file__)), "poster.jpg"))
+
+
 @app.get("/master")
 def master_page():
     # Real mastering chains for the page's chain select (2026-11-07): the
