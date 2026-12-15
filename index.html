@@ -9,6 +9,10 @@
 *,*::before,*::after{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 body{margin:0;min-height:100vh;min-height:100dvh;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.5;background:#0d0d10;color:#f2efe6}
+.notes-bg{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:0}
+.notes-bg span{position:absolute;bottom:-10%;color:#ffb59d;opacity:.16;animation:floatNote linear infinite;text-shadow:0 0 18px rgba(240,86,29,.45)}
+@keyframes floatNote{0%{transform:translateY(0) rotate(-8deg)}50%{transform:translateY(-55vh) translateX(24px) rotate(8deg)}100%{transform:translateY(-115vh) translateX(-18px) rotate(-8deg)}}
+main{position:relative;z-index:1}
 main{width:100%;max-width:1180px;margin:0 auto;padding:clamp(16px,3vw,36px);padding-left:max(clamp(16px,3vw,36px),env(safe-area-inset-left));padding-right:max(clamp(16px,3vw,36px),env(safe-area-inset-right));padding-bottom:max(clamp(16px,3vw,36px),env(safe-area-inset-bottom))}
 h1{font-size:clamp(1.65rem,5vw,2.75rem);line-height:1.12;margin:0 0 8px;overflow-wrap:anywhere}
 h2{font-size:clamp(1.2rem,2.5vw,1.5rem);line-height:1.2;margin:0 0 14px}
@@ -105,6 +109,7 @@ button:active{transform:translateY(1px)}
 </style>
 </head>
 <body>
+<div class="notes-bg" aria-hidden="true"><span style="left:4%;font-size:42px;animation-duration:19s">♪</span><span style="left:12%;font-size:28px;animation-duration:24s;animation-delay:-6s">♫</span><span style="left:22%;font-size:54px;animation-duration:21s;animation-delay:-12s">♩</span><span style="left:34%;font-size:32px;animation-duration:27s;animation-delay:-3s">♬</span><span style="left:47%;font-size:46px;animation-duration:20s;animation-delay:-15s">♪</span><span style="left:59%;font-size:30px;animation-duration:25s;animation-delay:-8s">♫</span><span style="left:70%;font-size:56px;animation-duration:22s;animation-delay:-18s">♩</span><span style="left:81%;font-size:34px;animation-duration:26s;animation-delay:-5s">♬</span><span style="left:90%;font-size:48px;animation-duration:18s;animation-delay:-10s">♪</span><span style="left:96%;font-size:26px;animation-duration:23s;animation-delay:-14s">♫</span></div>
 <main>
 <h1>Appmosfieryk — Prhyme Decoders</h1>
 <p>Prhyme / Laying first round beatdowns to all around since 2026</p>
