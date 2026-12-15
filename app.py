@@ -2949,8 +2949,21 @@ def home():
     # gate) is served as the homepage. The Flask server stays behind it
     # for login / account / feedback / billing routes. The old
     # home.html template is kept in place for a revert.
-    return send_file(os.path.join(os.path.dirname(os.path.abspath(__file__)),
-                                 "static", "appmosfieryk.html"))
+    # Decoder page is the homepage, with the DAW underneath it.
+    _base = os.path.dirname(os.path.abspath(__file__))
+    with open(os.path.join(_base, "index.html"), encoding="utf-8") as _f:
+        _page = _f.read()
+    _daw = ('<section id="daw" style="background:#000">'
+            '<iframe src="/daw" title="Prhyme DAW" '
+            'style="display:block;width:100%;height:100vh;border:0"></iframe></section>')
+    if "</body>" in _page:
+        return _page.replace("</body>", _daw + "</body>", 1)
+    return _page + _daw
+
+
+@app.get("/daw")
+def daw_page():
+    return send_file(os.path.join(os.path.dirname(os.path.abspath(__file__)), "static", "appmosfieryk.html"))
 
 
 @app.get("/decoders")
