@@ -1,0 +1,45 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Appmosfieryk — Prhyme Decoders</title>
+<style>body{font-family:system-ui,sans-serif;margin:0;background:#0d0d10;color:#f2efe6}main{max-width:900px;margin:auto;padding:20px}section{background:#17171c;border:1px solid #2d2d35;border-radius:14px;padding:18px;margin:16px 0}button,input,select{min-height:44px;font:inherit;border-radius:9px;padding:8px 12px}button{background:#d9480f;color:#fff;border:0;font-weight:800;cursor:pointer}.out{font-family:ui-monospace,monospace;white-space:pre-wrap;margin-top:12px}a{color:#ffb59d}#prompter{position:fixed;inset:0;background:#000;color:#fff;display:none;padding:30px;font-size:clamp(24px,6vw,44px);white-space:pre-wrap;overflow:auto}#prompter.open{display:block}</style></head>
+<body><main>
+<h1>Appmosfieryk — Prhyme Decoders</h1>
+<p>Prhyme / Laying first round beatdowns to all around since 2026</p>
+<p><a href="https://www.soundclick.com/Rapmosfieryk">SoundClick</a> · <a href="https://www.youtube.com/channel/UCHoyICo8YZI4ey-wQu-5Xlg">YouTube</a></p>
+<section><h2>Decoders</h2>
+<label>Decoder <select id="engine"><option>Sequencer Play</option><option>Appmosfieryk</option><option>Newest</option><option>Random / Mixed</option></select></label>
+<div style="margin-top:12px"><input id="code" placeholder="Vault / Enc.key code" aria-label="Decoder code">
+<button id="decode">DECODE</button> <button id="vault">SEND TO VAULT / GET BACK</button></div>
+<div class="out" id="out">Enter a code. Decoder returns genre, BPM, key and level.</div></section>
+<section><h2>Genres</h2>
+<input id="search" type="search" placeholder="Search genres" aria-label="Search genres">
+<select id="genre" aria-label="Genre"></select>
+<div class="out" id="genreOut">Detroit / Cree8ion / West Coast + all genres.</div></section>
+<section><h2>Lyrics to Prompter</h2>
+<button id="lyricsBtn">GENERATE LYRICS</button> <button id="prompterBtn">OPEN PROMPTER</button>
+<div class="out" id="lyricsOut"></div></section>
+<section><h2>Store</h2>
+<p>Prices aligned with SoundClick, subject to change anytime: Loop $25 exclusive 1-of-1, MP3 $9.99, WAV $19.99, Trackout $49.99, Unlimited $99.99, Exclusive $199, ReBeat $0.99. Prices may change anytime.</p>
+<p>Checkout is not live yet — no payment is taken on this page.</p></section>
+</main>
+<div id="prompter"><button id="close" style="float:right">CLOSE</button><div id="prompterText"></div></div>
+<script>
+"use strict";var $=function(id){return document.getElementById(id)};
+function hash(s){var h=2166136261;for(var i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0}
+var G=["Detroit Hip-Hop","Cree8ion Hip-Hop","West Coast Hip-Hop","Trap","Drill","Lo-Fi","House","Techno","Dubstep","Drum & Bass","R&B","Funk","Jazz","Rock","Pop","Afrobeats","Reggae","Dancehall","Gospel","Country","Classical","Ambient","Soul","Latin","Blues"];
+var KEYS=["A","C","D","E","F","G"],LEVELS=["Basic","Beginner","Intermediate","Advanced","Slightly More Advanced","Super Advanced","Complex","Slightly More Complex","Supercomplex","Legendary","God-like"];
+$("decode").onclick=function(){var code=($("code").value||"").trim()||"INYO-DEMO",h=hash(code+$("engine").value);
+var rec={code:code,decoder:$("engine").value,genre:G[h%G.length],bpm:72+(h%70),key:KEYS[h%KEYS.length],level:LEVELS[h%LEVELS.length]};
+try{localStorage.setItem("prhymeVault:"+code,JSON.stringify(rec))}catch(e){}
+$("out").textContent="Decoded "+code+" -> "+rec.decoder+" | "+rec.genre+" | "+rec.bpm+" BPM | key "+rec.key+" | "+rec.level;};
+$("vault").onclick=function(){var code=($("code").value||"").trim(),got=null;
+try{got=localStorage.getItem("prhymeVault:"+code)}catch(e){}
+$("out").textContent=got?("Vault returned: "+got):"Nothing under that code yet — decode first.";};
+function fill(q){$("genre").innerHTML="";G.filter(function(g){return !q||g.toLowerCase().indexOf(q.toLowerCase())>=0}).forEach(function(g){var o=document.createElement("option");o.textContent=g;$("genre").appendChild(o)})}
+fill("");$("search").oninput=function(){fill(this.value)};
+$("genre").onchange=function(){$("genreOut").textContent=this.value+" selected."};
+var lines=["Laying first round beatdowns to all around","Soulful, passionate, straight to the soul","Music is the universal language","Feel the love in every generation"];
+$("lyricsBtn").onclick=function(){$("lyricsOut").textContent=lines.join("\n")};
+$("prompterBtn").onclick=function(){if(!$("lyricsOut").textContent)$("lyricsBtn").click();$("prompterText").textContent=$("lyricsOut").textContent;$("prompter").classList.add("open")};
+$("close").onclick=function(){$("prompter").classList.remove("open")};
+</script></body></html>
