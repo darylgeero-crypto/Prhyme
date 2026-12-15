@@ -343,7 +343,7 @@ function addTone(t0,f,d,g,type){var a=Math.floor(t0*sr),len=Math.floor(d*sr);for
 function addKick(t0){var a=Math.floor(t0*sr),len=Math.floor(.25*sr);for(var i=0;i<len&&a+i<n;i++){var t=i/sr,f=150-100*Math.min(1,t/.12);buf[a+i]+=Math.sin(2*Math.PI*f*t)*.95*Math.exp(-9*t)}}
 function addNoise(t0,d,g){var a=Math.floor(t0*sr),len=Math.floor(d*sr),last=0;for(var i=0;i<len&&a+i<n;i++){var w=Math.random()*2-1,hp=w-last;last=w;buf[a+i]+=hp*g*Math.exp(-4*(i/sr)/d)}}
 function addSample(name,t0,g){var a=getSample(name),o=Math.floor(t0*sr);for(var i=0;i<a.length&&o+i<n;i++)buf[o+i]+=a[i]*g}
-var percNames=["bongoH","bongoL","snap","tambourine","bigLeather","congaH","congaL","guiro","maraca","cabasa","timbale","woodblock","triangle","tabla","agogoH","doumbek","steel","cajon","udu","rimshot","castanets","logdrum","stomp","talkingdrum","fingercymbals"];
+var percNames=["bongoH", "bongoL", "snap", "tambourine", "bigLeather", "bigLeather2", "cowbell", "rideCrash", "congaH", "congaL", "guiro", "maraca", "cabasa", "timbale", "timbale2", "woodblock", "triangle", "triangle2", "tabla", "agogoH", "agogoL", "doumbek", "doumbekRoll", "steel", "crashTap", "cajon", "udu", "uduRoll", "shakerB", "shakerC", "rimshot", "castanets", "splash", "fingercymbals", "logdrum", "stomp", "talkingdrum"];
 var perc=percNames[hash(current.code+current.genre)%percNames.length];
 var kickName=/Trap|Drill|Dubstep|Phonk/.test(current.genre)?"kick808":"kick";
 var eng=current.decoder;
