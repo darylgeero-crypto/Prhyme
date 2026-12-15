@@ -31,9 +31,13 @@ a{color:#ffb59d;display:inline-block;padding:6px 2px}
 .poster-play:active{transform:translateY(1px)}
 .poster img{display:block;width:100%;max-width:980px;height:auto;aspect-ratio:3/2;object-fit:contain;margin:0 auto;border:1px solid #2d2d35;border-radius:14px;background:#000}
 .poster figcaption{color:#c9c2b2;font-size:.95rem;margin-top:8px}
-.waveform{display:flex;align-items:center;gap:3px;height:132px;max-width:980px;margin:6px auto 0;padding:8px 10px;background:#000;border:1px solid #2d2d35;border-radius:12px;overflow:hidden}
-.waveform i{flex:1;min-width:3px;background:linear-gradient(180deg,#ff3b00 0%,#ffe45c 50%,#ff3b00 100%);border-radius:3px;animation:waveBar 1.1s ease-in-out infinite alternate}
+.waveform{position:relative;display:flex;align-items:center;gap:3px;height:132px;max-width:980px;margin:6px auto 0;padding:8px 10px;background:#000;border:1px solid #2d2d35;border-radius:12px;overflow:hidden}
+.waveform i{flex:1;min-width:3px;background:linear-gradient(180deg,#ffe45c 0%,#ffb300 25%,#ff1e00 50%,#ffb300 75%,#ffe45c 100%);border-radius:3px;opacity:.35}
 @keyframes waveBar{from{transform:scaleY(.35)}to{transform:scaleY(1)}}
+.wave-live{position:absolute;inset:8px 10px;display:flex;align-items:center;gap:3px;pointer-events:none}
+.wave-live i{flex:1;min-width:3px;background:linear-gradient(180deg,#fff7ae 0%,#ffe45c 18%,#ff7a00 38%,#ff1e00 50%,#ff7a00 62%,#ffe45c 82%,#fff7ae 100%);border-radius:50% 50% 3px 3px;filter:drop-shadow(0 0 6px rgba(255,90,0,.85));transform-origin:center;animation:flameDance .55s ease-in-out infinite alternate}
+@keyframes flameDance{0%{transform:scaleY(.45) skewX(-4deg)}45%{transform:scaleY(1.08) skewX(3deg)}100%{transform:scaleY(.7) skewX(-2deg)}}
+body.playing .wave-live i{animation-duration:.22s}
 body.playing .waveform i{animation-duration:.32s}
 .brand-btn:active{transform:translateY(1px)}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
@@ -125,7 +129,7 @@ button:active{transform:translateY(1px)}
 <p><a class="brand-btn" href="./#decoders">INYOFACEDRUMS(TM)</a></p>
 <div class="row" aria-label="Preview size"><button class="secondary" id="viewPhone" type="button">📱 PHONE VIEW</button><button class="secondary" id="viewTablet" type="button">▭ TABLET VIEW</button><button class="secondary" id="viewDesktop" type="button">🖥 DESKTOP VIEW</button></div>
 <div class="topbar"><nav aria-label="Prhyme"><a href="./#genres">Genres</a><a href="./#daw">DAW</a><a href="./#converter">Converter</a><a href="./#lyrics">Lyrics</a><a href="./#social">Social</a><a href="./#colab">Co-Lab</a><a href="./#store">Store</a><a href="./#distribution">Distribution</a><a href="./#platform">Platform</a><a href="./#qa">QA</a><a href="./#governance">Governance</a><a href="./#readiness">Readiness</a></nav><span><a href="https://www.soundclick.com/Rapmosfieryk">SoundClick</a> · <a href="https://www.youtube.com/channel/UCHoyICo8YZI4ey-wQu-5Xlg">YouTube</a></span></div>
-<figure class="poster"><div class="poster-wrap"><img src="poster.jpg" width="1536" height="1024" alt="INYOFACEDRUMS(TM) decoder poster" fetchpriority="high" decoding="async"><button id="posterGenPlay" class="poster-play" type="button" aria-label="Generate and play"><span class="pp-icon">▶</span><span class="pp-text">GENERATE<br>&amp; PLAY</span></button></div><div class="waveform" id="waveform" aria-hidden="true"></div><figcaption>INYOFACEDRUMS(TM) — Hit It!</figcaption></figure>
+<figure class="poster"><div class="poster-wrap"><img src="poster.jpg" width="1536" height="1024" alt="INYOFACEDRUMS(TM) decoder poster" fetchpriority="high" decoding="async"><button id="posterGenPlay" class="poster-play" type="button" aria-label="Generate and play"><span class="pp-icon">▶</span><span class="pp-text">GENERATE<br>&amp; PLAY</span></button></div><div class="waveform" id="waveform" aria-hidden="true"><div class="wave-live" id="waveLive"></div></div><figcaption>INYOFACEDRUMS(TM) — Hit It!</figcaption></figure>
 <section class="wide" id="start" style="margin-bottom:16px"><h2>Start Here</h2>
 <p>1. Pick a genre. 2. New Beat to audition. 3. Use This Beat hands it to the DAW, choices preserved. Rokdabus guides, never blocks.</p>
 <label>Region <select id="region" aria-label="Region"><option>Global</option><option>Detroit</option><option>West Coast</option><option>East Coast</option><option>Southern US</option><option>Canada</option><option>UK</option><option>Caribbean</option><option>West Africa</option><option>East Africa</option><option>South Africa</option><option>Latin America</option><option>Brazil</option><option>Europe</option><option>Asia</option><option>Korea</option><option>Japan</option><option>Middle East</option><option>India</option><option>Oceania</option></select></label>
@@ -295,7 +299,7 @@ try{got=localStorage.getItem("prhymeVault:"+code)}catch(e){}
 $("out").textContent=got?("Vault returned: "+got):"Nothing under that code yet — decode first.";};
 function fill(q){$("genre").innerHTML="";G.filter(function(g){return !q||g.toLowerCase().indexOf(q.toLowerCase())>=0}).forEach(function(g){var o=document.createElement("option");o.textContent=g;$("genre").appendChild(o)})}
 fill("");$("search").oninput=function(){fill(this.value)};
-for(var wi=0;wi<72;wi++){var bar=document.createElement("i");bar.style.height=(34+Math.abs(Math.sin(wi*1.7))*82+((wi*37)%22))+"px";bar.style.animationDelay=(-wi*.045)+"s";$("waveform").appendChild(bar)}
+for(var wi=0;wi<72;wi++){var h=(34+Math.abs(Math.sin(wi*1.7))*82+((wi*37)%22))+"px";var bar=document.createElement("i");bar.style.height=h;$("waveform").appendChild(bar);var live=document.createElement("i");live.style.height=h;live.style.animationDelay=(-wi*.037)+"s";$("waveLive").appendChild(live)}
 function setView(w){document.querySelector("main").style.maxWidth=w;document.querySelector("main").style.margin="0 auto"}
 $("viewPhone").onclick=function(){setView("430px")};
 $("viewTablet").onclick=function(){setView("820px")};
