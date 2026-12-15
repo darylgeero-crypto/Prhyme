@@ -2953,11 +2953,12 @@ def home():
     _base = os.path.dirname(os.path.abspath(__file__))
     with open(os.path.join(_base, "index.html"), encoding="utf-8") as _f:
         _page = _f.read()
-    _daw = ('<section id="daw" style="background:#000">'
+    _daw = ('<section id="daw-underneath" style="background:#000">'
             '<iframe src="/daw" title="Prhyme DAW" '
             'style="display:block;width:100%;height:100vh;border:0"></iframe></section>')
     if "</body>" in _page:
-        return _page.replace("</body>", _daw + "</body>", 1)
+        _head, _sep, _tail = _page.rpartition("</body>")
+        return _head + _daw + _sep + _tail
     return _page + _daw
 
 
@@ -2975,6 +2976,13 @@ def decoders_page():
 @app.get("/poster.jpg")
 def decoders_poster():
     return send_file(os.path.join(os.path.dirname(os.path.abspath(__file__)), "poster.jpg"))
+
+
+# INYOFACEDRUMS buttons go to the decoder page (the Facedrums/matrix
+# itself stays private on Daryl's laptop server, never public here).
+@app.get("/INYO_FACE_DRUMS.html")
+def inyo_facedrums_to_decoders():
+    return ("", 302, {"Location": "/decoders"})
 
 
 @app.get("/master")
