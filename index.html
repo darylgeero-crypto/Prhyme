@@ -119,6 +119,7 @@ button:active{transform:translateY(1px)}
 <h1>Appmosfieryk — Prhyme Decoders</h1>
 <p>Prhyme / Laying first round beatdowns to all around since 2026</p>
 <p><a class="brand-btn" href="./#decoders">INYOFACEDRUMS(TM)</a></p>
+<div class="row" aria-label="Preview size"><button class="secondary" id="viewPhone" type="button">📱 PHONE VIEW</button><button class="secondary" id="viewTablet" type="button">▭ TABLET VIEW</button><button class="secondary" id="viewDesktop" type="button">🖥 DESKTOP VIEW</button></div>
 <div class="topbar"><nav aria-label="Prhyme"><a href="./#decoders">Decoders</a><a href="./#genres">Genres</a><a href="./#daw">DAW</a><a href="./#converter">Converter</a><a href="./#lyrics">Lyrics</a><a href="./#social">Social</a><a href="./#colab">Co-Lab</a><a href="./#store">Store</a><a href="./#distribution">Distribution</a><a href="./#platform">Platform</a><a href="./#qa">QA</a><a href="./#governance">Governance</a><a href="./#readiness">Readiness</a></nav><span><a href="https://www.soundclick.com/Rapmosfieryk">SoundClick</a> · <a href="https://www.youtube.com/channel/UCHoyICo8YZI4ey-wQu-5Xlg">YouTube</a></span></div>
 <figure class="poster"><div class="poster-wrap"><img src="poster.jpg" width="1536" height="1024" alt="INYOFACEDRUMS(TM) decoder poster" fetchpriority="high" decoding="async"><button id="posterGenPlay" class="poster-play" type="button" aria-label="Generate and play"><span class="pp-icon">▶</span><span class="pp-text">GENERATE<br>&amp; PLAY</span></button></div><figcaption>DECODER POSTER — vault codes in, beats out</figcaption></figure>
 <section class="wide" id="start" style="margin-bottom:16px"><h2>Start Here</h2>
@@ -129,11 +130,12 @@ button:active{transform:translateY(1px)}
 <section class="wide" id="decoders"><h2>Decoders</h2>
 <label>Decoder <select id="engine"><option>Sequencer Play</option><option>Appmosfieryk</option><option>Newest</option><option>Random / Mixed</option></select></label>
 <div class="row"><input id="code" placeholder="Vault / Enc.key code" aria-label="Decoder code" autocomplete="off">
-<button id="decode">DECODE</button> <button id="vault" class="secondary">SEND TO VAULT / GET BACK</button></div>
-<div class="out" id="out" aria-live="polite">Enter a code. Decoder returns genre, BPM, key and level.</div></section>
+<button id="vault" class="secondary">SEND TO VAULT / GET BACK</button></div>
+<div class="out" id="out" aria-live="polite">Pick West Coast, Detroit, Cree8ion or any genre, then GENERATE &amp; PLAY — it decodes automatically and plays.</div></section>
 <section id="genres"><h2>Genres</h2>
 <div class="row"><input id="search" type="search" placeholder="Search genres" aria-label="Search genres">
 <select id="genre" aria-label="Genre"></select></div>
+<div class="row" id="genreBtns" aria-label="Style buttons — tap to play"></div>
 <div class="out" id="genreOut" aria-live="polite">119 genres — Detroit / Cree8ion / West Coast + every kit genre. Search above.</div></section>
 <section class="wide" id="daw"><h2>DAW — Beat Handoff</h2>
 <p>Use This Beat transfers code, decoder, genre, BPM, key and level here. Nothing resets when you go back to audition.</p>
@@ -277,16 +279,21 @@ function hash(s){var h=2166136261;for(var i=0;i<s.length;i++){h^=s.charCodeAt(i)
 var G=["Detroit Hip-Hop", "Cree8ion Hip-Hop", "West Coast Hip-Hop", "East Coast Hip-Hop", "Southern Hip-Hop", "Trap", "Drill", "UK Drill", "Lo-Fi", "Boom Bap", "Old School Hip-Hop", "Jazz Rap", "Conscious Hip-Hop", "Gangsta Rap", "Crunk", "Phonk", "Plugg", "Rage", "Hyperpop", "Emo Rap", "Cloud Rap", "Grime", "UK Garage", "House", "Deep House", "Tech House", "Progressive House", "Electro House", "Bass House", "Future House", "Tropical House", "Techno", "Minimal Techno", "Hard Techno", "Trance", "Psytrance", "Hardstyle", "Dubstep", "Riddim", "Future Bass", "Drum & Bass", "Jungle", "Breakbeat", "IDM", "Ambient", "Downtempo", "Chillout", "Synthwave", "Electro", "Industrial", "R&B", "Neo-Soul", "Soul", "Funk", "Disco", "Nu-Disco", "Jazz", "Smooth Jazz", "Jazz Fusion", "Blues", "Rock", "Hard Rock", "Metal", "Punk", "Pop Punk", "Indie Rock", "Alternative Rock", "Grunge", "Country", "Country Pop", "Bluegrass", "Folk", "Americana", "Pop", "Dance Pop", "K-Pop", "J-Pop", "Latin Pop", "Reggaeton", "Latin", "Salsa", "Bachata", "Cumbia", "Bossa Nova", "Samba", "Afrobeats", "Afro House", "Amapiano", "Highlife", "Reggae", "Dancehall", "Dub", "Ska", "Gospel", "Christian Hip-Hop", "Worship", "Classical", "Orchestral", "Cinematic", "Chillhop", "Swing", "Big Band", "Motown", "Rockabilly", "Surf Rock", "Psychedelic Rock", "Progressive Rock", "Shoegaze", "Dream Pop", "Indie Pop", "Electropop", "Alt-R&B", "Trap Soul", "Moombahton", "Baile Funk", "Jersey Club", "Footwork", "Hardcore", "Gabber"];
 var current=null,variations=[],dawBeat=null,loopBars=4;
 var KEYS=["A","C","D","E","F","G"],LEVELS=["Basic","Beginner","Intermediate","Advanced","Slightly More Advanced","Super Advanced","Complex","Slightly More Complex","Supercomplex","Legendary","God-like"];
-$("decode").onclick=function(){var code=($("code").value||"").trim()||"INYO-DEMO",h=hash(code+$("engine").value);
+function doDecode(){var code=($("code").value||"").trim()||"INYO-DEMO",h=hash(code+$("engine").value);
 var rec={code:code,decoder:$("engine").value,genre:G[h%G.length],bpm:72+(h%70),key:KEYS[h%KEYS.length],level:LEVELS[h%LEVELS.length]};
 current=rec;try{localStorage.setItem("prhymeVault:"+code,JSON.stringify(rec))}catch(e){}
-$("decode").classList.add("active");$("out").textContent="Decoded "+code+" -> "+rec.decoder+" | "+rec.genre+" | "+rec.bpm+" BPM | key "+rec.key+" | "+rec.level;};
+$("out").textContent="Decoded "+code+" -> "+rec.decoder+" | "+rec.genre+" | "+rec.bpm+" BPM | key "+rec.key+" | "+rec.level;};
 $("vault").onclick=function(){var code=($("code").value||"").trim(),got=null;
 try{got=localStorage.getItem("prhymeVault:"+code)}catch(e){}
 $("out").textContent=got?("Vault returned: "+got):"Nothing under that code yet — decode first.";};
 function fill(q){$("genre").innerHTML="";G.filter(function(g){return !q||g.toLowerCase().indexOf(q.toLowerCase())>=0}).forEach(function(g){var o=document.createElement("option");o.textContent=g;$("genre").appendChild(o)})}
 fill("");$("search").oninput=function(){fill(this.value)};
-$("genre").onchange=function(){$("genreOut").textContent=this.value+" selected."};
+function setView(w){document.querySelector("main").style.maxWidth=w;document.querySelector("main").style.margin="0 auto"}
+$("viewPhone").onclick=function(){setView("430px")};
+$("viewTablet").onclick=function(){setView("820px")};
+$("viewDesktop").onclick=function(){setView("1400px")};
+$("genre").onchange=function(){$("genreOut").textContent=this.value+" — generating + playing, decoding automatically.";$("newBeat").click()};
+["Detroit Hip-Hop","Cree8ion Hip-Hop","West Coast Hip-Hop","Trap","Drill","Lo-Fi","House","Techno","Dubstep","Drum & Bass","R&B","Funk","Afrobeats","Reggae","Dancehall","Gospel","Country","Jazz","Rock","Pop"].forEach(function(g){var b=document.createElement("button");b.className="secondary";b.textContent=g.replace(" Hip-Hop","");b.onclick=function(){$("genre").value=g;$("genreOut").textContent=g+" — generating + playing, decoding automatically.";$("newBeat").click()};$("genreBtns").appendChild(b)});
 function genLyrics(){var b=dawBeat||current,g=b?b.genre:($("genre").value||"Hip-Hop"),bpm=b?b.bpm:90,key=b?b.key:"A";
 return "[HOOK — "+g+" "+bpm+" BPM key "+key+"]\nLaying first round beatdowns to all around\n(breath)\nSoulful, passionate, straight to the soul\n(breath)\nMusic is the universal language\nFeel the love in every generation\n\n[VERSE]\nCame from the bottom with a heart full of light\nEvery bar a prayer, every beat taking flight\nNo hate in my chest, just love in the sound\nPrhyme on the rise, hear it shake the ground\n(breath)\nWords ears don't comprehend, soul understands\nEternal love moving through these hands\n\n[HOOK]\nLaying first round beatdowns to all around\nSoulful, passionate, straight to the soul\nMusic is the universal language\nFeel the love in every generation"}
 function openPrompter(){$("prompterText").textContent=$("lyricsText").value;$("prompter").classList.add("open");$("prompter").scrollTop=0}
@@ -321,9 +328,9 @@ $("stopRec").onclick=function(){if(recorder&&recorder.state!=="inactive")recorde
 $("promptVoiceRec").onclick=function(){startRec("voice")};
 $("promptVideoRec").onclick=function(){startRec("video")};
 $("promptStopRec").onclick=function(){if(recorder&&recorder.state!=="inactive")recorder.stop()};
-$("newBeat").onclick=function(){var g=$("genre").value||G[0];$("code").value="INYO-"+g.replace(/[^A-Z]/gi,"").slice(0,4).toUpperCase()+"-"+Math.floor(1000+Math.random()*9000);$("decode").click();if(current){current.genre=g;$("out").textContent="Decoded "+current.code+" -> "+current.decoder+" | "+g+" | "+current.bpm+" BPM | key "+current.key+" | "+current.level}$("beatOut").textContent="Auditioning: "+$("out").textContent+" — New Beat again, or Use This Beat."};
+$("newBeat").onclick=function(){var g=$("genre").value||G[0];$("code").value="INYO-"+g.replace(/[^A-Z]/gi,"").slice(0,4).toUpperCase()+"-"+Math.floor(1000+Math.random()*9000);doDecode();if(current){current.genre=g;$("out").textContent="Decoded automatically: "+current.code+" -> "+current.decoder+" | "+g+" | "+current.bpm+" BPM | key "+current.key+" | "+current.level}$("beatOut").textContent="▶ Playing: "+$("out").textContent;playBeat()};
 function fmt(r){return r.code+" | "+r.decoder+" | "+r.genre+" | "+r.bpm+" BPM | key "+r.key+" | "+r.level}
-function renderVars(){$("variations").innerHTML="";variations.forEach(function(r,i){var b=document.createElement("button");b.className="secondary";b.textContent="VAR "+(i+1)+" "+r.genre+" "+r.bpm;b.setAttribute("aria-pressed",current===r?"true":"false");b.onclick=function(){current=r;$("code").value=r.code;$("engine").value=r.decoder;$("out").textContent="Decoded "+fmt(r);$("beatOut").textContent="Auditioning: "+fmt(r);renderVars()};$("variations").appendChild(b)})}
+function renderVars(){$("variations").innerHTML="";variations.forEach(function(r,i){var b=document.createElement("button");b.className="secondary";b.textContent="VAR "+(i+1)+" "+r.genre+" "+r.bpm;b.setAttribute("aria-pressed",current===r?"true":"false");b.onclick=function(){current=r;$("code").value=r.code;$("engine").value=r.decoder;$("out").textContent="Decoded "+fmt(r);$("beatOut").textContent="▶ Playing: "+fmt(r);renderVars();playBeat()};$("variations").appendChild(b)})}
 var _new=$("newBeat").onclick;$("newBeat").onclick=function(){_new();if(current){variations.push(current);if(variations.length>10)variations.shift();renderVars()}};
 var actx=null,playTimer=null,playStep=0,master=null;
 function stopPlay(){if(playTimer)clearInterval(playTimer);playTimer=null;var b=$("posterGenPlay");b.classList.remove("playing");b.innerHTML='<span class="pp-icon">▶</span><span class="pp-text">GENERATE<br>&amp; PLAY</span>'}
@@ -341,7 +348,7 @@ if(s===0||s===3||s===6||s===8||s===11)tone(root*(s===11?1.5:1),t,.28,"triangle",
 if(s===0||s===4||s===8||s===12)tone(root*8*(s===8?1.5:s===12?1.335:1),t,.32,"square",.14);
 if(s===2||s===6||s===10||s===14)tone(root*6,t,.2,"triangle",.2);
 playStep++},stepMs)}
-$("posterGenPlay").onclick=function(){if(playTimer){stopPlay();$("beatOut").textContent="Stopped. Tap GENERATE + PLAY for a new beat.";return}$("newBeat").click();playBeat();if(current)$("beatOut").textContent="▶ Playing: "+fmt(current)+" — tap STOP, or Use This Beat."};
+$("posterGenPlay").onclick=function(){if(playTimer){stopPlay();$("beatOut").textContent="Stopped. Tap GENERATE & PLAY for a new beat.";return}$("newBeat").click()};
 $("useBeat").onclick=function(){if(!current)$("newBeat").click();dawBeat=current;$("beatOut").textContent="Handed to DAW: "+fmt(dawBeat);$("dawOut").textContent="In DAW: "+fmt(dawBeat)+"\nArrange below, save, export, or go back — this beat stays.";document.getElementById("daw").scrollIntoView({behavior:"smooth"})};
 function setLoop(n){loopBars=n;$("loop4").setAttribute("aria-pressed",n===4?"true":"false");$("loop8").setAttribute("aria-pressed",n===8?"true":"false")}
 $("loop4").onclick=function(){setLoop(4)};$("loop8").onclick=function(){setLoop(8)};
